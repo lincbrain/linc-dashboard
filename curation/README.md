@@ -113,8 +113,9 @@ python extract_metadata.py --sort-people
 ```
 
 It keeps the order of the names within each group, which is the order the
-dashboard lists them in. Each run of `extract_metadata.py` warns if the file
-is out of order.
+dashboard lists them in. In Claude Code, a project hook (`.claude/settings.json`)
+runs it after every edit of the file. Each run of `extract_metadata.py` warns
+if the file is out of order.
 
 ## `unmapped.csv` (generated)
 

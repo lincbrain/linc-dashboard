@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path // .tool_input.command // empty' | grep -q 'people\\.csv' || exit 0; cd \"$CLAUDE_PROJECT_DIR\" && python3 extract_metadata.py --sort-people >/dev/null 2>&1 || echo '{\"systemMessage\": \"Could not put curation/people.csv in order: run python extract_metadata.py --sort-people\"}'",
+            "timeout": 60,
+            "statusMessage": "Putting curation/people.csv in order"
+          }
+        ]
+      }
+    ]
+  }
+}
