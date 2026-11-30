@@ -56,6 +56,15 @@ function Note({ note }) {
   );
 }
 
+// Published/internal identifiers, e.g. "Ha1/I80" or "Pending/I35", for subjects in the identifier mapping
+function subjectLabel(file) {
+  const published = file["Published identifier"];
+  return published ? `${published}/${file["Internal identifier"]}` : file.Subject;
+}
+
+// Each subject's label, for the Subject dropdown; filled by prepareFiles
+const subjectLabels = new Map();
+
 // "DANDI:001412" -> { Archive: "DANDI", Dataset: "001412" }
 function splitId(id) {
   const [Archive, Dataset] = id.split(":");
@@ -80,7 +89,14 @@ const FILTERS = [
     allLabel: "All datasets",
     compare: (a, b) => compareLabels(datasetSortKey(splitId(a)), datasetSortKey(splitId(b))),
   },
-  { key: "Subject", param: "subject", allLabel: "All subjects" },
+  {
+    key: "Subject",
+    param: "subject",
+    allLabel: "All subjects",
+    format: (subject) => subjectLabels.get(subject) ?? subject,
+    // By label, e.g. Ha1/I80 under H
+    compare: (a, b) => compareLabels(subjectLabels.get(a) ?? a, subjectLabels.get(b) ?? b),
+  },
   { key: "Sample", param: "sample", allLabel: "All samples", noneLabel: "No sample" },
   { key: "Extension", param: "extension", allLabel: "All extensions", noneLabel: "No extension" },
   { key: "Stain", param: "stain", allLabel: "All stains", noneLabel: "No stain" },
@@ -114,22 +130,10 @@ const COLUMNS = [
   {
     key: "Subject",
     label: "Subject",
-    // Subjects in the identifier mapping
-    render: (row) => (
-      <>
-        {row.Subject}
-        {row["Published identifier"] && (
-          <span className={styles.identifiers}>
-            <span>
-              <span className={styles.identifierLabel}>Internal:</span> {row["Internal identifier"]}
-            </span>
-            <span>
-              <span className={styles.identifierLabel}>Published:</span> {row["Published identifier"]}
-            </span>
-          </span>
-        )}
-      </>
-    ),
+    description: "Published identifier/Internal identifier",
+    nowrap: true,
+    sortValue: subjectLabel,
+    render: subjectLabel,
   },
   {
     key: "Sample",
@@ -203,6 +207,7 @@ function prepareFiles(rows) {
           if (!file[key]) file[key] = NONE;
           if (split) file[`${key}List`] = file[key] === NONE ? [NONE] : file[key].split(split);
         }
+        if (!subjectLabels.has(file.Subject)) subjectLabels.set(file.Subject, subjectLabel(file));
         // Either identifier finds a subject in the identifier mapping
         file.searchText = [file.DatasetId, file.Subject, file["Internal identifier"], file["Published identifier"], file.Modality, file.Path, file.Extension]
           .join(" ")
