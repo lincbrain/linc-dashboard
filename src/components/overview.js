@@ -14,7 +14,7 @@ export const OVERVIEW_FILTERS = {
 
 // Listed first on the Overview, in this order; files named with an internal identifier count under the
 // published one (see https://docs.lincbrain.org/data/identifiers/), e.g. I58 under Hb0
-const FEATURED_SUBJECTS = ["PH1", "PM1", "Ha1", "Hb0", "Hb1", "Hb2", "M1", "M2", "M3", "M4"];
+const FEATURED_SUBJECTS = ["PH1", "Ha1", "Hb0", "Hb1", "Hb2", "PM1", "M1", "M2", "M3", "M4"];
 
 export function compareSubjects(a, b, fallback = compareLabels) {
   const rank = (subject) => {
