@@ -68,10 +68,10 @@ dashboard counts and filters them as one.
 
 ## `people.csv` (edited by hand)
 
-Who did the surgeries (e.g. injections), stained the tissue, generated
-(acquired) the data, annotated it and analyzed it. The dashboard can be
-filtered by person and role, and lists each file's and dataset's people. One
-row per person and role:
+Who did the surgeries (e.g. injections), stained the tissue, acquired the
+data, annotated it and analyzed it. The dashboard can be filtered by person
+and role, and lists each file's and dataset's people. One row per person and
+role:
 
 | Column | Meaning |
 | --- | --- |
@@ -83,7 +83,7 @@ row per person and role:
 | `Modality` | Only the files of this modality, e.g. `PS-OCT`. Optional. |
 | `Stain` | Only the files with this BIDS `stain-` label, e.g. `LY`. Optional. |
 | `Extension` | Only the files with this extension, as on the dashboard, e.g. `trk`; compressed files have their own, e.g. `trk.gz`. Optional. |
-| `Role` | `Surgery`, `Staining`, `Generation`, `Annotation` or `Data analysis` |
+| `Role` | `Surgery`, `Staining`, `Data acquisition`, `Annotation` or `Data analysis` |
 | `Person` | The person's name, as it should appear on the dashboard |
 
 A row applies to the files that match all of its non-empty columns. For
@@ -91,8 +91,8 @@ example, `LINC,000003,,MR256,,,LY,,Staining,Jane Doe` lists Jane Doe for the
 staining of subject MR256's LY-stained files in LINC:000003, and
 `DANDI,001412,derivatives/registration,,,,,,Data analysis,John Roe` lists
 John Roe for the analysis of every file under that folder.
-`,,,,,HiP-CT,,,Generation,Jane Doe` lists Jane Doe for the generation of the
-HiP-CT files of every dataset, including datasets added later.
+`,,,,,HiP-CT,,,Data acquisition,Jane Doe` lists Jane Doe for the acquisition
+of the HiP-CT files of every dataset, including datasets added later.
 
 Rows add up: a file lists everyone whose rows match it, in the order of the
 rows. Spell each name the same way in every row: the dashboard filters by the

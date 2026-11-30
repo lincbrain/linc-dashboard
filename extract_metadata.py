@@ -79,9 +79,9 @@ MISSING_DERIVATIVES_DESCRIPTION = 'Missing derivatives description: add dataset_
 NOT_IN_SUBJECT_FOLDER = 'Not in a subject folder: move to sourcedata/sub-<label>/'
 NOTE_SEPARATOR = '; '
 
-# Who did the surgeries (e.g. injections), stained the tissue, generated (acquired) the data, annotated it and
-# analyzed it: a column each
-ROLES = ('Surgery', 'Staining', 'Generation', 'Annotation', 'Data analysis')
+# Who did the surgeries (e.g. injections), stained the tissue, acquired the data, annotated it and analyzed it:
+# a column each
+ROLES = ('Surgery', 'Staining', 'Data acquisition', 'Annotation', 'Data analysis')
 # Columns of curation/people.csv that, when not empty, narrow the files a row applies to
 PEOPLE_MATCH_FIELDS = ('Archive', 'Dataset', 'Subject', 'Sample', 'Modality', 'Stain', 'Extension')
 

@@ -1,20 +1,20 @@
 Archive,Dataset,Folder,Subject,Sample,Modality,Stain,Extension,Role,Person
-,,,,,Blockface photo,,,Generation,Suzanne
-,,,,,Dark-field microscopy,,,Generation,Suzanne
-,,,,,Diffusion MRI,,,Generation,Ting
-,,,,,Diffusion MRI,,,Generation,Anastasia
+,,,,,Blockface photo,,,Data acquisition,Suzanne
+,,,,,Dark-field microscopy,,,Data acquisition,Suzanne
+,,,,,Diffusion MRI,,,Data acquisition,Ting
+,,,,,Diffusion MRI,,,Data acquisition,Anastasia
 ,,,,,,,trk,Data analysis,Chiara
 ,,,,,,,trk,Data analysis,Anastasia
 ,,,,,,,trk.gz,Data analysis,Chiara
 ,,,,,,,trk.gz,Data analysis,Anastasia
-,,,,,HiP-CT,,,Generation,Claire
-,,,,,HiP-CT,,,Generation,Matthieu
+,,,,,HiP-CT,,,Data acquisition,Claire
+,,,,,HiP-CT,,,Data acquisition,Matthieu
 DANDI,001412,,MF282,,,,,Surgery,Suzanne
 DANDI,001412,,MF282,,,,,Staining,Zhuhao
-DANDI,001412,,MF282,,Light-sheet microscopy,,,Generation,Emine
-DANDI,001412,,MF282,,Light-sheet microscopy,,,Generation,Elizabeth
-DANDI,001412,,MF284,,Light-sheet microscopy,,,Generation,Nate
-DANDI,001412,,MF284,,Light-sheet microscopy,,,Generation,Elizabeth
+DANDI,001412,,MF282,,Light-sheet microscopy,,,Data acquisition,Emine
+DANDI,001412,,MF282,,Light-sheet microscopy,,,Data acquisition,Elizabeth
+DANDI,001412,,MF284,,Light-sheet microscopy,,,Data acquisition,Nate
+DANDI,001412,,MF284,,Light-sheet microscopy,,,Data acquisition,Elizabeth
 DANDI,001412,,MF284,,Light-sheet microscopy,,,Data analysis,James
 DANDI,001412,,MF284,,Light-sheet microscopy,,,Data analysis,Yael
 DANDI,001412,,MF284,,Light-sheet microscopy,,,Data analysis,Anastasia
@@ -23,7 +23,7 @@ DANDI,001412,derivatives,MF284,,,,,Data analysis,Yael
 DANDI,001412,derivatives,MF284,,,,,Data analysis,Anastasia
 DANDI,001412,,MN131,,,,,Surgery,Suzanne
 DANDI,001412,,MN131,,,,,Staining,Zhuhao
-DANDI,001412,,MN131,,Light-sheet microscopy,,,Generation,Emine
-DANDI,001412,,MN131,,Light-sheet microscopy,,,Generation,Elizabeth
+DANDI,001412,,MN131,,Light-sheet microscopy,,,Data acquisition,Emine
+DANDI,001412,,MN131,,Light-sheet microscopy,,,Data acquisition,Elizabeth
 DANDI,001412,,MF284,,PS-OCT,,,Data analysis,Guillem
 DANDI,001412,,MF284,,PS-OCT,,,Data analysis,Anastasia

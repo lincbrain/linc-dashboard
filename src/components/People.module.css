@@ -2,12 +2,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 1rem;
-  flex: 0 1 26rem;
+  flex: 0 1 27rem;
 }
 
-/* Room for "Data analysis (999 TB)" */
+/* Room for "Data acquisition (99.9 TB)" */
 .filters .roleFilter {
-  flex-basis: 13rem;
+  flex-basis: 14rem;
 }
 
 .people {
