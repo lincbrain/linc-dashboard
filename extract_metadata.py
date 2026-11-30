@@ -869,8 +869,8 @@ def order_people(path, df):
         subject = fields.get('Subject', '')
         role = fields.get('Role', '')
         return (people_section(fields, modalities_by_subject).lower() or '~', bool(subject), natural_key(subject),
-                fields.get('Archive', ''), fields.get('Dataset', ''),
                 ROLES.index(role) if role in ROLES else len(ROLES),
+                fields.get('Archive', ''), fields.get('Dataset', ''),
                 fields.get('Folder', ''), fields.get('Extension', ''), fields.get('Suffix', ''), number)
 
     return header, [row for _, row in sorted(enumerate(rows), key=key)]
