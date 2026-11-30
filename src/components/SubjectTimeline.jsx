@@ -3,11 +3,13 @@ import { useHistory } from "@docusaurus/router";
 import { useBaseUrlUtils } from "@docusaurus/useBaseUrl";
 import ChartCard from "./ChartCard";
 import { ModalityLegend, compareModalities, modalityColor } from "./modalities";
-import { compareLabels, countOf } from "./data";
+import { compareLabels, countOf, internalIdOf } from "./data";
 import { dayValue, longMonth, monthEndValue, openingIndex, shortMonth, useElementWidth, useScrollLeft } from "./charts";
 import { keepInside } from "./popover";
 import { NOT_SUBJECTS, compareSubjects, filesLink } from "./overview";
+import { internalIdTitle } from "./SubjectName";
 import styles from "./Charts.module.css";
+import subjectStyles from "./SubjectName.module.css";
 
 // The subject labels stay put while the bars scroll
 const LABEL_WIDTH = 162;
@@ -135,7 +137,14 @@ export default memo(function SubjectTimeline({ files, basis, months, linkFilters
       <svg width={LABEL_WIDTH} height={height} aria-hidden="true">
         {lanes.map((lane, j) => (
           <g key={lane.subject}>
-            <text x="0" y={tops[j] + 10} fontSize="12" fill="var(--ifm-font-color-base)">
+            <text
+              x="0"
+              y={tops[j] + 10}
+              fontSize="12"
+              fill="var(--ifm-font-color-base)"
+              className={internalIdOf(lane.subject) ? subjectStyles.hasInternalId : undefined}>
+              {/* Shown on hover, e.g. "Internal ID: I58" for Hb0 */}
+              {internalIdOf(lane.subject) && <title>{internalIdTitle(lane.subject)}</title>}
               {lane.subject}
             </text>
             <text x="0" y={tops[j] + 23} fontSize="10" fill="var(--ifm-color-emphasis-600)">
@@ -275,6 +284,7 @@ export default memo(function SubjectTimeline({ files, basis, months, linkFilters
           <div className={styles.tooltipTitle}>
             {item.subject} · {item.modality}
           </div>
+          {internalIdOf(item.subject) && <div>Internal ID: {internalIdOf(item.subject)}</div>}
           <div>
             <strong>{item.first === item.last ? item.first : `${item.first} – ${item.last}`}</strong>
           </div>

@@ -1,7 +1,10 @@
 import { memo, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import Link from "@docusaurus/Link";
+import { internalIdOf } from "./data";
 import { compareSubjects, filesLink } from "./overview";
+import { internalIdTitle } from "./SubjectName";
+import subjectStyles from "./SubjectName.module.css";
 import styles from "./ModalityHeatmap.module.css";
 
 const NOT_A_SUBJECT = "n/a";
@@ -53,7 +56,12 @@ export default memo(function ModalityHeatmap({ subjectsByModality, linkFilters =
                   key={subject}
                   scope="col"
                   className={clsx(styles.columnHeader, active?.subject === subject && styles.highlight)}>
-                  <span>{subject}</span>
+                  {/* Rotated, so it shows the internal identifier itself */}
+                  <span
+                    className={internalIdOf(subject) ? subjectStyles.hasInternalId : undefined}
+                    title={internalIdTitle(subject)}>
+                    {subject}
+                  </span>
                 </th>
               ))}
             </tr>
@@ -102,6 +110,7 @@ export default memo(function ModalityHeatmap({ subjectsByModality, linkFilters =
             <span>
               {active.subject} · {active.modality}
             </span>
+            {internalIdOf(active.subject) && <span>Internal ID: {internalIdOf(active.subject)}</span>}
             {active.available && <span className={styles.hint}>Select to view files</span>}
           </div>
         )}

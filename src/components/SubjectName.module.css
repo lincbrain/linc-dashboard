@@ -1,0 +1,7 @@
+/* A published identifier whose internal one shows on hover */
+.hasInternalId {
+  text-decoration: underline dotted;
+  text-decoration-color: var(--ifm-color-emphasis-500);
+  text-underline-offset: 2px;
+  cursor: help;
+}

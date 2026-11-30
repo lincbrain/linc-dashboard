@@ -3,6 +3,7 @@ import Link from "@docusaurus/Link";
 import DataTable, { List, Missing } from "./DataTable";
 import LoadingState from "./LoadingState";
 import OverviewFilters from "./OverviewFilters";
+import SubjectName from "./SubjectName";
 import { compareModalities } from "./modalities";
 import {
   useCsv,
@@ -20,10 +21,10 @@ import { filesLink, sampleKey, useOverview } from "./overview";
 import styles from "./Datasets.module.css";
 import filterStyles from "./Filters.module.css";
 
-const listColumn = (key) => ({
+const listColumn = (key, render) => ({
   key,
   label: key,
-  render: (row) => <List items={row[key]} />,
+  render: (row) => <List items={row[key]} render={render} />,
 });
 
 const INITIAL_SORT = { key: "Dataset", direction: "asc" };
@@ -50,7 +51,8 @@ const DATASET_COLUMNS = [
     align: "right",
     render: (row) => formatDecimal(row["Size (GB)"]),
   },
-  listColumn("Subject"),
+  // Hb0 shows "Internal ID: I58" on hover
+  listColumn("Subject", (subject) => <SubjectName subject={subject} />),
   {
     key: "Samples",
     label: "Samples",

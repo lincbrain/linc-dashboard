@@ -28,7 +28,7 @@ import {
   INVALID_BIDS,
   VALID_BIDS,
   isPublishedIdentifier,
-  learnSubjectLabel,
+  learnIdentifiers,
   subjectLabel,
 } from "./data";
 import { OVERVIEW_FILTERS, addTo, basisOf, inMonthRange } from "./overview";
@@ -218,7 +218,7 @@ function prepareFiles(rows) {
           if (!file[key]) file[key] = NONE;
           if (split) file[`${key}List`] = file[key] === NONE ? [NONE] : file[key].split(split);
         }
-        learnSubjectLabel(file);
+        learnIdentifiers(file);
         // Either identifier finds a subject in the identifier mapping
         file.searchText = [file.DatasetId, file.Subject, file["Internal identifier"], file["Published identifier"], file.Modality, file.Path, file.Extension]
           .join(" ")

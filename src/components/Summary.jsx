@@ -3,6 +3,7 @@ import ChartCard from "./ChartCard";
 import ModalityHeatmap from "./ModalityHeatmap";
 import LoadingState from "./LoadingState";
 import ActivityChart from "./ActivityChart";
+import SubjectName from "./SubjectName";
 import SubjectTimeline from "./SubjectTimeline";
 import OverviewFilters from "./OverviewFilters";
 import { useScrollToHash } from "./SectionHeading";
@@ -52,7 +53,13 @@ function StatTiles({ stats, total, basis }) {
     [
       `Last ${basis.toLowerCase()}`,
       stats.latest ? stats.latest[basis] : "—",
-      stats.latest ? `${stats.latest.Subject} · ${stats.latest.Modality}` : "",
+      stats.latest ? (
+        <>
+          <SubjectName subject={stats.latest.Subject} /> · {stats.latest.Modality}
+        </>
+      ) : (
+        ""
+      ),
     ],
   ];
   return (

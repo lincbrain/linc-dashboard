@@ -37,20 +37,24 @@ export function isPublishedIdentifier(value) {
 }
 
 // Subjects in the identifier mapping (https://docs.lincbrain.org/data/identifiers/) with a published
-// identifier -> "Hb0/I58" (published/internal), for the Files page's Subject dropdown; learned from the CSV
-// rows by learnSubjectLabel
-const subjectLabels = new Map();
+// identifier -> their internal identifier, e.g. Hb0 -> I58; learned from the CSV rows by learnIdentifiers
+const internalIds = new Map();
 
-export function learnSubjectLabel(row) {
-  const published = row["Published identifier"];
-  if (row.Subject && !subjectLabels.has(row.Subject) && isPublishedIdentifier(published)) {
-    subjectLabels.set(row.Subject, `${published}/${row["Internal identifier"]}`);
+export function learnIdentifiers(row) {
+  if (row.Subject && !internalIds.has(row.Subject) && isPublishedIdentifier(row["Published identifier"])) {
+    internalIds.set(row.Subject, row["Internal identifier"]);
   }
 }
 
-// How a subject is shown, e.g. "Hb0/I58"; subjects pending or internal only by their internal identifier, e.g. "I35"
+// e.g. I58 for Hb0; undefined for subjects pending, internal only or not in the mapping
+export function internalIdOf(subject) {
+  return internalIds.get(subject);
+}
+
+// For the Files page's Subject dropdown, e.g. "Hb0/I58"
 export function subjectLabel(subject) {
-  return subjectLabels.get(subject) ?? subject;
+  const internal = internalIds.get(subject);
+  return internal ? `${subject}/${internal}` : subject;
 }
 
 // Parsed once per page load and shared by the pages; values stay strings, e.g. "000003" keeps its zeros
