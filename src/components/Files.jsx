@@ -65,6 +65,21 @@ function subjectLabel(file) {
 // Each subject's label, for the Subject dropdown; filled by prepareFiles
 const subjectLabels = new Map();
 
+// Published identifiers that are not identifiers (PUBLISHED_PENDING and PUBLISHED_NONE in extract_metadata.py)
+const NOT_PUBLISHED = new Set(["pending", "internal only"]);
+
+// The published identifier above the internal one, for subjects in the identifier mapping
+function SubjectIdentifiers({ file }) {
+  const published = file["Published identifier"];
+  if (!published) return file.Subject;
+  return (
+    <span className={styles.identifiers}>
+      <span className={NOT_PUBLISHED.has(published.toLowerCase()) ? styles.muted : undefined}>{published}</span>
+      <span>{file["Internal identifier"]}</span>
+    </span>
+  );
+}
+
 // "DANDI:001412" -> { Archive: "DANDI", Dataset: "001412" }
 function splitId(id) {
   const [Archive, Dataset] = id.split(":");
@@ -133,7 +148,7 @@ const COLUMNS = [
     description: "Published identifier/Internal identifier",
     nowrap: true,
     sortValue: subjectLabel,
-    render: subjectLabel,
+    render: (row) => <SubjectIdentifiers file={row} />,
   },
   {
     key: "Sample",

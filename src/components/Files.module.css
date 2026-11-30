@@ -51,3 +51,8 @@
 .muted {
   color: var(--ifm-color-emphasis-600);
 }
+
+/* Published identifier, then internal identifier */
+.identifiers > span {
+  display: block;
+}
