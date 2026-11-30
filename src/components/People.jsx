@@ -31,7 +31,7 @@ export function PeopleFilters({ show, filters, personSizes, roleSizes, onChange 
           ))}
         </select>
       </label>
-      <label className={filterStyles.filter}>
+      <label className={`${filterStyles.filter} ${styles.roleFilter}`}>
         <span>Role</span>
         <select value={filters.Role} onChange={(event) => onChange({ Role: event.target.value })}>
           <option value="">Any role</option>

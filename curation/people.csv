@@ -3,10 +3,10 @@ Archive,Dataset,Folder,Subject,Sample,Modality,Stain,Extension,Role,Person
 ,,,,,Dark-field microscopy,,,Generation,Suzanne
 ,,,,,Diffusion MRI,,,Generation,Ting
 ,,,,,Diffusion MRI,,,Generation,Anastasia
-,,,,,,,trk,Analysis,Chiara
-,,,,,,,trk,Analysis,Anastasia
-,,,,,,,trk.gz,Analysis,Chiara
-,,,,,,,trk.gz,Analysis,Anastasia
+,,,,,,,trk,Data analysis,Chiara
+,,,,,,,trk,Data analysis,Anastasia
+,,,,,,,trk.gz,Data analysis,Chiara
+,,,,,,,trk.gz,Data analysis,Anastasia
 ,,,,,HiP-CT,,,Generation,Claire
 ,,,,,HiP-CT,,,Generation,Matthieu
 DANDI,001412,,MF282,,,,,Surgery,Suzanne
@@ -15,15 +15,15 @@ DANDI,001412,,MF282,,Light-sheet microscopy,,,Generation,Emine
 DANDI,001412,,MF282,,Light-sheet microscopy,,,Generation,Elizabeth
 DANDI,001412,,MF284,,Light-sheet microscopy,,,Generation,Nate
 DANDI,001412,,MF284,,Light-sheet microscopy,,,Generation,Elizabeth
-DANDI,001412,,MF284,,Light-sheet microscopy,,,Analysis,James
-DANDI,001412,,MF284,,Light-sheet microscopy,,,Analysis,Yael
-DANDI,001412,,MF284,,Light-sheet microscopy,,,Analysis,Anastasia
-DANDI,001412,derivatives,MF284,,,,,Analysis,James
-DANDI,001412,derivatives,MF284,,,,,Analysis,Yael
-DANDI,001412,derivatives,MF284,,,,,Analysis,Anastasia
+DANDI,001412,,MF284,,Light-sheet microscopy,,,Data analysis,James
+DANDI,001412,,MF284,,Light-sheet microscopy,,,Data analysis,Yael
+DANDI,001412,,MF284,,Light-sheet microscopy,,,Data analysis,Anastasia
+DANDI,001412,derivatives,MF284,,,,,Data analysis,James
+DANDI,001412,derivatives,MF284,,,,,Data analysis,Yael
+DANDI,001412,derivatives,MF284,,,,,Data analysis,Anastasia
 DANDI,001412,,MN131,,,,,Surgery,Suzanne
 DANDI,001412,,MN131,,,,,Staining,Zhuhao
 DANDI,001412,,MN131,,Light-sheet microscopy,,,Generation,Emine
 DANDI,001412,,MN131,,Light-sheet microscopy,,,Generation,Elizabeth
-DANDI,001412,,MF284,,PS-OCT,,,Analysis,Guillem
-DANDI,001412,,MF284,,PS-OCT,,,Analysis,Anastasia
+DANDI,001412,,MF284,,PS-OCT,,,Data analysis,Guillem
+DANDI,001412,,MF284,,PS-OCT,,,Data analysis,Anastasia

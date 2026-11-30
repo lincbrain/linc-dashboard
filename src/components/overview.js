@@ -29,7 +29,7 @@ export function compareSubjects(a, b, fallback = compareLabels) {
 export const NOT_SUBJECTS = new Set(["n/a", "Unknown"]);
 
 // Columns of the assets CSV, from curation/people.csv: each lists its people, separated by "; "
-export const ROLES = ["Surgery", "Staining", "Generation", "Annotation", "Analysis"];
+export const ROLES = ["Surgery", "Staining", "Generation", "Annotation", "Data analysis"];
 export const PEOPLE_DESCRIPTION =
   "The people who did the surgeries (e.g. injections), stained the tissue, generated (acquired) the data, annotated it and analyzed it.";
 
@@ -40,7 +40,7 @@ export const NONE = "(none)";
 const NO_PEOPLE = Object.freeze({});
 const NO_ONE = Object.freeze([]);
 
-// e.g. { Staining: ["A", "B"], Analysis: ["C"] }
+// e.g. { Staining: ["A", "B"], "Data analysis": ["C"] }
 export function peopleByRole(row) {
   let people = NO_PEOPLE;
   for (const role of ROLES) {

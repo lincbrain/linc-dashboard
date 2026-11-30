@@ -81,7 +81,7 @@ NOTE_SEPARATOR = '; '
 
 # Who did the surgeries (e.g. injections), stained the tissue, generated (acquired) the data, annotated it and
 # analyzed it: a column each
-ROLES = ('Surgery', 'Staining', 'Generation', 'Annotation', 'Analysis')
+ROLES = ('Surgery', 'Staining', 'Generation', 'Annotation', 'Data analysis')
 # Columns of curation/people.csv that, when not empty, narrow the files a row applies to
 PEOPLE_MATCH_FIELDS = ('Archive', 'Dataset', 'Subject', 'Sample', 'Modality', 'Stain', 'Extension')
 
