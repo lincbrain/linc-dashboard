@@ -75,15 +75,16 @@ row per person and role:
 | `Sample` | Only the files of this sample (as shown on the dashboard, after `samples.csv`), e.g. `slice079`. Optional. |
 | `Modality` | Only the files of this modality, e.g. `PS-OCT`. Optional. |
 | `Stain` | Only the files with this BIDS `stain-` label, e.g. `LY`. Optional. |
+| `Extension` | Only the files with this extension, as on the dashboard, e.g. `trk`; compressed files have their own, e.g. `trk.gz`. Optional. |
 | `Role` | `Surgery`, `Staining`, `Generation`, `Annotation` or `Analysis` |
 | `Person` | The person's name, as it should appear on the dashboard |
 
 A row applies to the files that match all of its non-empty columns. For
-example, `LINC,000003,,MR256,,,LY,Staining,Jane Doe` lists Jane Doe for the
+example, `LINC,000003,,MR256,,,LY,,Staining,Jane Doe` lists Jane Doe for the
 staining of subject MR256's LY-stained files in LINC:000003, and
-`DANDI,001412,derivatives/registration,,,,,Analysis,John Roe` lists John Roe
+`DANDI,001412,derivatives/registration,,,,,,Analysis,John Roe` lists John Roe
 for the analysis of every file under that folder.
-`,,,,,HiP-CT,,Generation,Jane Doe` lists Jane Doe for the generation of the
+`,,,,,HiP-CT,,,Generation,Jane Doe` lists Jane Doe for the generation of the
 HiP-CT files of every dataset, including datasets added later.
 
 Rows add up: a file lists everyone whose rows match it, in the order of the

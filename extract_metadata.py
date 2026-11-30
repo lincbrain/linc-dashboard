@@ -77,7 +77,7 @@ NOTE_SEPARATOR = '; '
 # analyzed it: a column each
 ROLES = ('Surgery', 'Staining', 'Generation', 'Annotation', 'Analysis')
 # Columns of curation/people.csv that, when not empty, narrow the files a row applies to
-PEOPLE_MATCH_FIELDS = ('Archive', 'Dataset', 'Subject', 'Sample', 'Modality', 'Stain')
+PEOPLE_MATCH_FIELDS = ('Archive', 'Dataset', 'Subject', 'Sample', 'Modality', 'Stain', 'Extension')
 
 # GitHub rejects files over 100 MB
 MAX_CSV_BYTES = 95_000_000
