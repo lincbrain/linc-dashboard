@@ -1,17 +1,23 @@
 import { internalIdOf } from "./data";
+import { useHoverTip } from "./HoverTip";
 import styles from "./SubjectName.module.css";
 
-export function internalIdTitle(subject) {
+// For a subject with a published identifier, the props that show its internal one on hover, e.g.
+// "Internal ID: I58" for Hb0, and that tooltip
+export function useInternalIdTip(subject) {
   const internal = internalIdOf(subject);
-  return internal ? `Internal ID: ${internal}` : undefined;
+  return useHoverTip(internal && `Internal ID: ${internal}`);
 }
 
-// A subject; one with a published identifier shows its internal one on hover, e.g. "Internal ID: I58" for Hb0
+// A subject; one with a published identifier is underlined and shows its internal one on hover
 export default function SubjectName({ subject }) {
-  const title = internalIdTitle(subject);
+  const [tipProps, tip] = useInternalIdTip(subject);
   return (
-    <span className={title ? styles.hasInternalId : undefined} title={title}>
-      {subject}
-    </span>
+    <>
+      <span className={internalIdOf(subject) ? styles.hasInternalId : undefined} {...tipProps}>
+        {subject}
+      </span>
+      {tip}
+    </>
   );
 }
