@@ -93,6 +93,10 @@ exact name. `extract_metadata.py` warns about rows with an unknown role or
 modality, and rows that match no files. It writes a column for each role to
 `lincbrain_assets.csv`, with the people separated by `; `.
 
+Keep the rows ordered by modality, then subject (rows for every subject
+first), then role. A row without a modality goes with the modality of the
+files it covers, e.g. `.trk` tractograms with `Diffusion MRI`.
+
 ## `unmapped.csv` (generated)
 
 Written by each run of `extract_metadata.py`: the folders (up to three levels
