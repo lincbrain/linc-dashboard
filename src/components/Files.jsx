@@ -27,6 +27,9 @@ import {
   BIDS_STATUSES,
   INVALID_BIDS,
   VALID_BIDS,
+  isPublishedIdentifier,
+  learnSubjectLabel,
+  subjectLabel,
 } from "./data";
 import { OVERVIEW_FILTERS, addTo, basisOf, inMonthRange } from "./overview";
 import styles from "./Files.module.css";
@@ -56,26 +59,19 @@ function Note({ note }) {
   );
 }
 
-// Published/internal identifiers, e.g. "Ha1/I80" or "Pending/I35", for subjects in the identifier mapping
-function subjectLabel(file) {
-  const published = file["Published identifier"];
-  return published ? `${published}/${file["Internal identifier"]}` : file.Subject;
-}
-
-// Each subject's label, for the Subject dropdown; filled by prepareFiles
-const subjectLabels = new Map();
-
-// Published identifiers that are not identifiers (PUBLISHED_PENDING and PUBLISHED_NONE in extract_metadata.py)
-const NOT_PUBLISHED = new Set(["pending", "internal only"]);
-
-// The published identifier above the internal one, for subjects in the identifier mapping
+// Both identifiers of subjects in the identifier mapping, labeled
 function SubjectIdentifiers({ file }) {
   const published = file["Published identifier"];
   if (!published) return file.Subject;
   return (
     <span className={styles.identifiers}>
-      <span className={NOT_PUBLISHED.has(published.toLowerCase()) ? styles.muted : undefined}>{published}</span>
-      <span>{file["Internal identifier"]}</span>
+      <span>
+        <span className={styles.identifierLabel}>Internal ID:</span> {file["Internal identifier"]}
+      </span>
+      <span>
+        <span className={styles.identifierLabel}>Published ID:</span>{" "}
+        <span className={isPublishedIdentifier(published) ? undefined : styles.muted}>{published}</span>
+      </span>
     </span>
   );
 }
@@ -108,9 +104,9 @@ const FILTERS = [
     key: "Subject",
     param: "subject",
     allLabel: "All subjects",
-    format: (subject) => subjectLabels.get(subject) ?? subject,
-    // By label, e.g. Ha1/I80 under H
-    compare: (a, b) => compareLabels(subjectLabels.get(a) ?? a, subjectLabels.get(b) ?? b),
+    // e.g. Hb0/I58, and I35 (pending)
+    format: subjectLabel,
+    compare: (a, b) => compareLabels(subjectLabel(a), subjectLabel(b)),
   },
   { key: "Sample", param: "sample", allLabel: "All samples", noneLabel: "No sample" },
   { key: "Extension", param: "extension", allLabel: "All extensions", noneLabel: "No extension" },
@@ -145,9 +141,9 @@ const COLUMNS = [
   {
     key: "Subject",
     label: "Subject",
-    description: "Published identifier/Internal identifier",
+    description: "Internal and published identifiers, for subjects in the LINC identifier mapping",
     nowrap: true,
-    sortValue: subjectLabel,
+    sortValue: (row) => subjectLabel(row.Subject),
     render: (row) => <SubjectIdentifiers file={row} />,
   },
   {
@@ -222,7 +218,7 @@ function prepareFiles(rows) {
           if (!file[key]) file[key] = NONE;
           if (split) file[`${key}List`] = file[key] === NONE ? [NONE] : file[key].split(split);
         }
-        if (!subjectLabels.has(file.Subject)) subjectLabels.set(file.Subject, subjectLabel(file));
+        learnSubjectLabel(file);
         // Either identifier finds a subject in the identifier mapping
         file.searchText = [file.DatasetId, file.Subject, file["Internal identifier"], file["Published identifier"], file.Modality, file.Path, file.Extension]
           .join(" ")

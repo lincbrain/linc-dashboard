@@ -15,6 +15,7 @@ import {
   DATASETS_CSV,
   INVALID_BIDS,
   UPLOAD_RANGE_DESCRIPTION,
+  subjectLabel,
 } from "./data";
 import { filesLink, sampleKey, useOverview } from "./overview";
 import styles from "./Datasets.module.css";
@@ -124,7 +125,8 @@ function summarizeDatasets(files, names) {
     Name: names.get(id) ?? "",
     Modality: [...group.modalities].sort(compareModalities),
     "Size (GB)": group.bytes / 1000 ** 3,
-    Subject: [...group.subjects],
+    // e.g. Hb0/I58
+    Subject: [...group.subjects].map(subjectLabel),
     Samples: group.samples.size,
     Extension: [...group.extensions],
     "First uploaded": group.first,

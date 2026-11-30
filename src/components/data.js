@@ -29,6 +29,29 @@ export function datasetSortKey(row) {
   return `${ARCHIVE_ORDER.indexOf(archiveOf(row))}:${row.Dataset}`;
 }
 
+// Published identifiers that are not identifiers (PUBLISHED_PENDING and PUBLISHED_NONE in extract_metadata.py)
+const NOT_PUBLISHED = new Set(["pending", "internal only"]);
+
+export function isPublishedIdentifier(value) {
+  return Boolean(value) && !NOT_PUBLISHED.has(value.toLowerCase());
+}
+
+// Subjects in the identifier mapping (https://docs.lincbrain.org/data/identifiers/) with a published
+// identifier -> "Hb0/I58" (published/internal); learned from the CSV rows by learnSubjectLabel
+const subjectLabels = new Map();
+
+export function learnSubjectLabel(row) {
+  const published = row["Published identifier"];
+  if (row.Subject && !subjectLabels.has(row.Subject) && isPublishedIdentifier(published)) {
+    subjectLabels.set(row.Subject, `${published}/${row["Internal identifier"]}`);
+  }
+}
+
+// How a subject is shown, e.g. "Hb0/I58"; subjects pending or internal only by their internal identifier, e.g. "I35"
+export function subjectLabel(subject) {
+  return subjectLabels.get(subject) ?? subject;
+}
+
 // Parsed once per page load and shared by the pages; values stay strings, e.g. "000003" keeps its zeros
 const loadedRows = new Map();
 const loading = new Map();

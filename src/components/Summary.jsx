@@ -7,7 +7,7 @@ import SubjectTimeline from "./SubjectTimeline";
 import OverviewFilters from "./OverviewFilters";
 import { useScrollToHash } from "./SectionHeading";
 import { monthRange } from "./charts";
-import { ASSETS_CSV, useCsv, formatBytes, formatNumber } from "./data";
+import { ASSETS_CSV, useCsv, formatBytes, formatNumber, subjectLabel } from "./data";
 import { NOT_SUBJECTS, sampleKey, subjectsByModality, useOverview } from "./overview";
 import styles from "./Summary.module.css";
 import filterStyles from "./Filters.module.css";
@@ -52,7 +52,7 @@ function StatTiles({ stats, total, basis }) {
     [
       `Last ${basis.toLowerCase()}`,
       stats.latest ? stats.latest[basis] : "—",
-      stats.latest ? `${stats.latest.Subject} · ${stats.latest.Modality}` : "",
+      stats.latest ? `${subjectLabel(stats.latest.Subject)} · ${stats.latest.Modality}` : "",
     ],
   ];
   return (

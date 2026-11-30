@@ -52,7 +52,11 @@
   color: var(--ifm-color-emphasis-600);
 }
 
-/* Published identifier, then internal identifier */
+/* Internal ID, then published ID */
 .identifiers > span {
   display: block;
+}
+
+.identifierLabel {
+  color: var(--ifm-color-emphasis-700);
 }
