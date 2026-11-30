@@ -16,7 +16,6 @@
   border-radius: 50%;
   background: none;
   color: var(--ifm-color-emphasis-600);
-  cursor: help;
 }
 
 .button:hover,
