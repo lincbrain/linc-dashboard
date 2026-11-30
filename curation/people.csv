@@ -14,7 +14,7 @@ Archive,Dataset,Folder,Subject,Sample,Modality,Stain,Extension,Suffix,Role,Perso
 ,,,MF282,,Light-sheet microscopy,,,,Data acquisition,Emine,
 ,,,MF282,,Light-sheet microscopy,,,,Data acquisition,Elizabeth,
 ,,,MF282,,Light-sheet microscopy,,,,Data analysis,James,
-DANDI,001412,,MF283,,,,,,Staining,Zhuhao,Staining post blockface sectioning
+,,,MF283,,Light-sheet microscopy,,,,Staining,Zhuhao,Staining post blockface sectioning
 ,,,MF283,,Light-sheet microscopy,,,,Data acquisition,Nate,Blockface imaging
 ,,,MF283,,Light-sheet microscopy,,,,Data acquisition,Elizabeth,Blockface imaging
 ,,,MF283,,Light-sheet microscopy,,,,Data analysis,James,
