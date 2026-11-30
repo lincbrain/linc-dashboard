@@ -51,7 +51,6 @@
   white-space: nowrap;
 }
 
-/* Color only: a bolder weight would widen the label and shift the grid */
 .highlight {
   color: var(--ifm-color-primary);
 }
