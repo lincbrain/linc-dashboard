@@ -1,4 +1,4 @@
 Archive,Dataset,Folder,Modality,Subject,Note
 DANDI,001412,rawdata/sub-MF284/strips_raw,Light-sheet microscopy,,Needs renaming: add the _SPIM suffix
-DANDI,001769,derivatives/hipct_patch_I74_VOI-1_bm05,,I74,
-DANDI,001769,derivatives/hipct_patch_I74_VOI-1_bm05_desc-t080otsugate,,I74,
+DANDI,001769,derivatives/hipct_patch_I74_VOI-1_bm05,HiP-CT,I74,
+DANDI,001769,derivatives/hipct_patch_I74_VOI-1_bm05_desc-t080otsugate,HiP-CT,I74,
