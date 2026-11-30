@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import clsx from "clsx";
 import { compareLabels, formatNumber } from "./data";
 import InfoTip from "./InfoTip";
@@ -12,8 +12,20 @@ export function Missing() {
 }
 
 // All of a list's items, e.g. a dataset's subjects
-export function List({ items }) {
-  return items.length ? <span className={styles.list}>{items.join(", ")}</span> : <Missing />;
+export function List({ items, render }) {
+  if (!items.length) return <Missing />;
+  return (
+    <span className={styles.list}>
+      {render
+        ? items.map((item, i) => (
+            <Fragment key={item}>
+              {i > 0 && ", "}
+              {render(item)}
+            </Fragment>
+          ))
+        : items.join(", ")}
+    </span>
+  );
 }
 
 function useMaxWidth(width) {

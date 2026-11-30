@@ -25,6 +25,15 @@
   font-size: 0.75rem;
 }
 
+.noteLink,
+.noteLink:hover {
+  color: var(--dashboard-badge-text);
+}
+
+.noteLink:hover {
+  text-decoration: underline;
+}
+
 .bids {
   min-width: 9rem;
 }
@@ -41,4 +50,13 @@
 
 .muted {
   color: var(--ifm-color-emphasis-600);
+}
+
+/* Published ID, then internal ID */
+.identifiers > span {
+  display: block;
+}
+
+.identifierLabel {
+  color: var(--ifm-color-emphasis-700);
 }

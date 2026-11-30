@@ -2,7 +2,7 @@
 import { useDeferredValue, useMemo } from "react";
 import useUrlFilters, { filtersToSearch } from "./useUrlFilters";
 import { MODALITIES, UNKNOWN_MODALITY, compareModalities } from "./modalities";
-import { archiveOf, compareLabels, datasetId, toNumber } from "./data";
+import { archiveOf, compareLabels, datasetId, learnIdentifiers, toNumber } from "./data";
 
 export const OVERVIEW_FILTERS = {
   Modality: { param: "modality", multi: true },
@@ -12,8 +12,9 @@ export const OVERVIEW_FILTERS = {
   To: { param: "to" },
 };
 
-// Listed first on the Overview, in this order
-const FEATURED_SUBJECTS = ["PH1", "PM1", "Ha1", "Hb1", "Hb2", "M1", "M2", "M3", "M4"];
+// Listed first on the Overview, in this order; files named with an internal identifier count under the
+// published one (see https://docs.lincbrain.org/data/identifiers/), e.g. I58 under Hb0
+const FEATURED_SUBJECTS = ["PH1", "Ha1", "Hb0", "Hb1", "Hb2", "PM1", "M1", "M2", "M3", "M4"];
 
 export function compareSubjects(a, b, fallback = compareLabels) {
   const rank = (subject) => {
@@ -52,6 +53,7 @@ const preparedFiles = new WeakMap();
 
 function prepareFiles(rows) {
   if (!preparedFiles.has(rows)) {
+    rows.forEach(learnIdentifiers);
     preparedFiles.set(
       rows,
       rows.map((row) => ({

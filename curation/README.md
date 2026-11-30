@@ -15,7 +15,7 @@ One row per folder:
 | `Dataset` | Dataset identifier, e.g. `001412` |
 | `Folder` | Folder within the dataset; the mapping applies to every file under it. Empty for the whole dataset. |
 | `Modality` | Modality for the folder's files of unknown modality, e.g. `Light-sheet microscopy` (see `modalities` in `extract_metadata.py`). Optional. |
-| `Subject` | Subject for the folder's files of unknown subject. Optional. |
+| `Subject` | Subject for the folder's files of unknown subject, by either of its identifiers (e.g. `I74` or `Hb1`). Optional. |
 | `Note` | Shown on the dashboard for the files the mapping changes, e.g. `Needs renaming: add the _SPIM suffix`. Optional. A mapping with a note but no modality or subject adds the note to all of the folder's files. |
 
 Mappings only replace "Unknown": a file whose name gives its modality or
@@ -36,6 +36,13 @@ wins.
 - `Not in a subject folder: move to sourcedata/sub-<label>/`: source data
   outside a `sourcedata/sub-<label>/` folder.
 
+- `Internal identifier <label>: rename to <identifier>` (or `published
+  identifier pending`): files named with an internal identifier, e.g. `I80`,
+  whose published identifier, e.g. `Ha1`, they should use instead (see
+  [Internal and published identifiers](#internal-and-published-identifiers)).
+  Subjects that are internal only get no note. On the dashboard, these notes
+  link to the identifier mapping.
+
 The two derivatives notes are why derivatives cannot be validated as
 BIDS-Derivatives datasets. Source data is not validated as BIDS: it holds the
 data before conversion, in any format.
@@ -50,7 +57,7 @@ Labels are only unique within a subject. One row per label to rename:
 | --- | --- |
 | `Archive` | `LINC` (lincbrain.org) or `DANDI` (dandiarchive.org) |
 | `Dataset` | Dataset identifier, e.g. `001278` |
-| `Subject` | Subject of the sample. Empty for any subject of the dataset. |
+| `Subject` | Subject of the sample, by either of its identifiers (e.g. `I80` or `Ha1`). Empty for any subject of the dataset. |
 | `Sample` | The label as it appears in file names, e.g. `lefthemi` |
 | `Same as` | The label to show instead, e.g. `LeftHemi` |
 
@@ -64,3 +71,28 @@ Written by each run of `extract_metadata.py`: the folders (up to three levels
 deep) that still have files of unknown modality or subject, with the number of
 such files, their size and an example. Use it to find folders to add to
 `mappings.csv`.
+
+## Internal and published identifiers
+
+Subjects can be named with an internal identifier (e.g. `I80`) or a published
+one (e.g. `Ha1`). The [identifier
+mapping](https://docs.lincbrain.org/data/identifiers/) in the LINC Docs gives
+both; `extract_metadata.py` reads it on each run, so edit it there.
+
+Each run merges a subject's identifiers into one, so that the dashboard counts,
+lists and filters the subject once on every page: its published identifier, or
+else its first internal one (`I35`, whose published identifier is pending;
+`MN131` for `CB1-SH2a`, which is internal only). Identifiers are compared
+ignoring case and punctuation (`CB1-SH2a` is `CB1SH2a`), after the mappings in
+`mappings.csv`.
+
+For files whose subject is in the identifier mapping, the `Subject` column of
+`lincbrain_assets.csv` has the merged identifier, and the `Internal identifier`
+and `Published identifier` columns have both. The dashboard shows the merged
+identifier, e.g. `Ha1` (with the files named `I80`) or `I35`; on the Overview
+and Datasets pages, hovering a published identifier shows `Internal ID: I80`.
+The Files page's
+Subject column gives both, as `Published ID: Ha1` and `Internal ID: I80`, and
+its Subject dropdown lists `Ha1/I80`.
+Files named with an internal identifier also get a note, unless the subject is
+internal only.

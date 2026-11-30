@@ -27,6 +27,9 @@ import {
   BIDS_STATUSES,
   INVALID_BIDS,
   VALID_BIDS,
+  isPublishedIdentifier,
+  learnIdentifiers,
+  subjectLabel,
 } from "./data";
 import { OVERVIEW_FILTERS, addTo, basisOf, inMonthRange } from "./overview";
 import styles from "./Files.module.css";
@@ -35,6 +38,43 @@ import filterStyles from "./Filters.module.css";
 const NONE = "(none)";
 // Matches any value but NONE, e.g. any note
 const ANY = "(any)";
+
+// Notes that link to a page explaining them, by how they start (see identifier_note in extract_metadata.py)
+const NOTE_LINKS = [
+  {
+    prefix: "Internal identifier ",
+    url: "https://docs.lincbrain.org/data/identifiers/",
+    title: "See the identifier mapping in the LINC Docs",
+  },
+];
+
+function Note({ note }) {
+  const link = NOTE_LINKS.find(({ prefix }) => note.startsWith(prefix));
+  if (!link) return <span className={styles.note}>{note}</span>;
+  return (
+    <Link to={link.url} title={link.title} className={`${styles.note} ${styles.noteLink}`}>
+      {note}
+      <span aria-hidden="true"> ↗</span>
+    </Link>
+  );
+}
+
+// Both identifiers of subjects in the identifier mapping, labeled
+function SubjectIdentifiers({ file }) {
+  const published = file["Published identifier"];
+  if (!published) return file.Subject;
+  return (
+    <span className={styles.identifiers}>
+      <span>
+        <span className={styles.identifierLabel}>Published ID:</span>{" "}
+        <span className={isPublishedIdentifier(published) ? undefined : styles.muted}>{published}</span>
+      </span>
+      <span>
+        <span className={styles.identifierLabel}>Internal ID:</span> {file["Internal identifier"]}
+      </span>
+    </span>
+  );
+}
 
 // "DANDI:001412" -> { Archive: "DANDI", Dataset: "001412" }
 function splitId(id) {
@@ -60,7 +100,14 @@ const FILTERS = [
     allLabel: "All datasets",
     compare: (a, b) => compareLabels(datasetSortKey(splitId(a)), datasetSortKey(splitId(b))),
   },
-  { key: "Subject", param: "subject", allLabel: "All subjects" },
+  {
+    key: "Subject",
+    param: "subject",
+    allLabel: "All subjects",
+    // e.g. Hb0/I58, and I35 (pending)
+    format: subjectLabel,
+    compare: (a, b) => compareLabels(subjectLabel(a), subjectLabel(b)),
+  },
   { key: "Sample", param: "sample", allLabel: "All samples", noneLabel: "No sample" },
   { key: "Extension", param: "extension", allLabel: "All extensions", noneLabel: "No extension" },
   { key: "Stain", param: "stain", allLabel: "All stains", noneLabel: "No stain" },
@@ -91,7 +138,14 @@ const COLUMNS = [
     sortValue: datasetSortKey,
     render: (row) => <Link to={datasetUrl(row)}>{row.DatasetId}</Link>,
   },
-  { key: "Subject", label: "Subject" },
+  {
+    key: "Subject",
+    label: "Subject",
+    description: "Published and internal identifiers, for subjects in the LINC identifier mapping",
+    nowrap: true,
+    sortValue: (row) => subjectLabel(row.Subject),
+    render: (row) => <SubjectIdentifiers file={row} />,
+  },
   {
     key: "Sample",
     label: "Sample",
@@ -107,12 +161,7 @@ const COLUMNS = [
         <Link to={assetFolderUrl(row)} title={`Open the folder on ${ARCHIVES[row.Archive]?.host ?? "its archive"}`}>
           {row.Path}
         </Link>
-        {row.NoteList[0] !== NONE &&
-          row.NoteList.map((note) => (
-            <span key={note} className={styles.note}>
-              {note}
-            </span>
-          ))}
+        {row.NoteList[0] !== NONE && row.NoteList.map((note) => <Note key={note} note={note} />)}
       </>
     ),
   },
@@ -169,7 +218,11 @@ function prepareFiles(rows) {
           if (!file[key]) file[key] = NONE;
           if (split) file[`${key}List`] = file[key] === NONE ? [NONE] : file[key].split(split);
         }
-        file.searchText = [file.DatasetId, file.Subject, file.Modality, file.Path, file.Extension].join(" ").toLowerCase();
+        learnIdentifiers(file);
+        // Either identifier finds a subject in the identifier mapping
+        file.searchText = [file.DatasetId, file.Subject, file["Internal identifier"], file["Published identifier"], file.Modality, file.Path, file.Extension]
+          .join(" ")
+          .toLowerCase();
         return file;
       }),
     );
