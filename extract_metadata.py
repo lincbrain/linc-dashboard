@@ -73,7 +73,7 @@ NOTE_SEPARATOR = '; '
 # Who stained the tissue, generated (acquired) the data, annotated it and analyzed it: a column each
 ROLES = ('Staining', 'Generation', 'Annotation', 'Analysis')
 # Columns of curation/people.csv that, when not empty, narrow the files a row applies to
-PEOPLE_MATCH_FIELDS = ('Subject', 'Sample', 'Modality', 'Stain')
+PEOPLE_MATCH_FIELDS = ('Archive', 'Dataset', 'Subject', 'Sample', 'Modality', 'Stain')
 
 # GitHub rejects files over 100 MB
 MAX_CSV_BYTES = 95_000_000
@@ -662,7 +662,8 @@ def load_people(path=PEOPLE_CSV):
         return []
     known = set(modalities.values())
     people = []
-    for row in rows.to_dict('records'):
+    for number, row in enumerate(rows.to_dict('records')):
+        row['_line'] = number + 2  # after the header
         row['Folder'] = row.get('Folder', '').strip('/')
         row['Person'] = row['Person'].strip()
         if row['Role'] not in ROLES:
@@ -679,7 +680,7 @@ def apply_people(df, people):
     """Add a column for each role, with the people of the rows that match each file."""
     names = {role: {} for role in ROLES}  # {role: {row index: [person]}}
     for row in people:
-        match = (df['Archive'] == row['Archive']) & (df['Dataset'] == row['Dataset'])
+        match = pd.Series(True, index=df.index)
         if row['Folder']:
             match &= df['Path'].str.startswith(row['Folder'] + '/')
         for field in PEOPLE_MATCH_FIELDS:
@@ -687,8 +688,7 @@ def apply_people(df, people):
                 match &= df[field] == row[field]
         indices = match.to_numpy().nonzero()[0]
         if not len(indices):
-            warn(f"{PEOPLE_CSV}: no files match the {row['Role']} row for {row['Person']} "
-                 f"in {row['Archive']}:{row['Dataset']}")
+            warn(f"{PEOPLE_CSV}, line {row['_line']}: no files match ({row['Role']}, {row['Person']})")
         for index in indices:
             listed = names[row['Role']].setdefault(index, [])
             if row['Person'] not in listed:

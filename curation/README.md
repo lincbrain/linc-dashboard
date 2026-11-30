@@ -67,8 +67,8 @@ file's and dataset's people. One row per person and role:
 
 | Column | Meaning |
 | --- | --- |
-| `Archive` | `LINC` (lincbrain.org) or `DANDI` (dandiarchive.org) |
-| `Dataset` | Dataset identifier, e.g. `000003` |
+| `Archive` | `LINC` (lincbrain.org) or `DANDI` (dandiarchive.org). Empty for both. |
+| `Dataset` | Dataset identifier, e.g. `000003`. Empty for every dataset. |
 | `Folder` | Folder within the dataset; the row applies to every file under it. Empty for the whole dataset. |
 | `Subject` | Only the files of this subject, e.g. `MR256`. Optional. |
 | `Sample` | Only the files of this sample (as shown on the dashboard, after `samples.csv`), e.g. `slice079`. Optional. |
@@ -82,6 +82,8 @@ example, `LINC,000003,,MR256,,,LY,Staining,Jane Doe` lists Jane Doe for the
 staining of subject MR256's LY-stained files in LINC:000003, and
 `DANDI,001412,derivatives/registration,,,,,Analysis,John Roe` lists John Roe
 for the analysis of every file under that folder.
+`,,,,,HiP-CT,,Generation,Jane Doe` lists Jane Doe for the generation of the
+HiP-CT files of every dataset, including datasets added later.
 
 Rows add up: a file lists everyone whose rows match it, in the order of the
 rows. Spell each name the same way in every row: the dashboard filters by the
