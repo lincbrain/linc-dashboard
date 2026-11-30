@@ -36,12 +36,12 @@ wins.
 - `Not in a subject folder: move to sourcedata/sub-<label>/`: source data
   outside a `sourcedata/sub-<label>/` folder.
 
-- `Internal identifier <label>: published as <identifier>` (or `published
+- `Internal identifier <label>: rename to <identifier>` (or `published
   identifier pending`): files named with an internal identifier, e.g. `I80`,
-  published as `Ha1` (see [Internal and published
-  identifiers](#internal-and-published-identifiers)). Subjects that are
-  internal only get no note. On the dashboard, these notes link to the
-  identifier mapping.
+  whose published identifier, e.g. `Ha1`, they should use instead (see
+  [Internal and published identifiers](#internal-and-published-identifiers)).
+  Subjects that are internal only get no note. On the dashboard, these notes
+  link to the identifier mapping.
 
 The two derivatives notes are why derivatives cannot be validated as
 BIDS-Derivatives datasets. Source data is not validated as BIDS: it holds the

@@ -733,7 +733,7 @@ def identifier_note(internal, published):
         return f'Internal identifier {internal}: published identifier pending'
     if published.lower() == PUBLISHED_NONE:
         return None
-    return f'Internal identifier {internal}: published as {published}'
+    return f'Internal identifier {internal}: rename to {published}'
 
 
 def apply_identifiers(df, index):
