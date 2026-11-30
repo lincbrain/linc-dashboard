@@ -61,8 +61,8 @@ dashboard counts and filters them as one.
 
 ## `people.csv` (edited by hand)
 
-Who stained the tissue, generated (acquired) the data, annotated it and
-analyzed it. The dashboard can be filtered by person and role, and lists each
+Who did the injections, stained the tissue, generated (acquired) the data,
+annotated it and analyzed it. The dashboard can be filtered by person and role, and lists each
 file's and dataset's people. One row per person and role:
 
 | Column | Meaning |
@@ -74,7 +74,7 @@ file's and dataset's people. One row per person and role:
 | `Sample` | Only the files of this sample (as shown on the dashboard, after `samples.csv`), e.g. `slice079`. Optional. |
 | `Modality` | Only the files of this modality, e.g. `PS-OCT`. Optional. |
 | `Stain` | Only the files with this BIDS `stain-` label, e.g. `LY`. Optional. |
-| `Role` | `Staining`, `Generation`, `Annotation` or `Analysis` |
+| `Role` | `Injection`, `Staining`, `Generation`, `Annotation` or `Analysis` |
 | `Person` | The person's name, as it should appear on the dashboard |
 
 A row applies to the files that match all of its non-empty columns. For
