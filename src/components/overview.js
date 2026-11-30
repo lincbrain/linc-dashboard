@@ -28,9 +28,9 @@ export function compareSubjects(a, b, fallback = compareLabels) {
 export const NOT_SUBJECTS = new Set(["n/a", "Unknown"]);
 
 // Columns of the assets CSV, from curation/people.csv: each lists its people, separated by "; "
-export const ROLES = ["Injection", "Staining", "Generation", "Annotation", "Analysis"];
+export const ROLES = ["Surgery", "Staining", "Generation", "Annotation", "Analysis"];
 export const PEOPLE_DESCRIPTION =
-  "The people who did the injections, stained the tissue, generated (acquired) the data, annotated it and analyzed it.";
+  "The people who did the surgeries (e.g. injections), stained the tissue, generated (acquired) the data, annotated it and analyzed it.";
 
 // A missing value that can be chosen, e.g. the Person filter's "No one listed"
 export const NONE = "(none)";
