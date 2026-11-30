@@ -80,21 +80,22 @@ role:
 | `Modality` | Only the files of this modality, e.g. `PS-OCT`. Optional. |
 | `Stain` | Only the files with this BIDS `stain-` label, e.g. `LY`. Optional. |
 | `Extension` | Only the files with this extension, as on the dashboard, e.g. `trk`; compressed files have their own, e.g. `trk.gz`. Optional. |
-| `Suffix` | Only the files whose name ends with this BIDS suffix, before the extension, e.g. `uCT` for `sub-I58_sample-blockIC1_chunk-0001_uCT.tiff`. Optional. |
 | `Role` | `Surgery`, `Staining`, `Data acquisition`, `Annotation` or `Data analysis` |
 | `Person` | The person's name, as it should appear on the dashboard |
 | `Note` | What the row is about, e.g. `Staining post blockface sectioning`, for whoever edits the file: not shown on the dashboard. Optional. |
 
 A row applies to the files that match all of its non-empty columns, in every
 dataset, including datasets added later. For example,
-`MR256,,,LY,,,Staining,Jane Doe,` lists Jane Doe for the staining of subject
-MR256's LY-stained files, `,,HiP-CT,,,,Data acquisition,Jane Doe,` for the
-acquisition of all HiP-CT files, and `,,,,trk,,Data analysis,Jane Doe,` for the
+`MR256,,,LY,,Staining,Jane Doe,` lists Jane Doe for the staining of subject
+MR256's LY-stained files, `,,HiP-CT,,,Data acquisition,Jane Doe,` for the
+acquisition of all HiP-CT files, and `,,,,trk,Data analysis,Jane Doe,` for the
 analysis of all `.trk` tractograms.
 
 To limit a row to one archive, dataset or folder within a dataset, add an
 `Archive` (`LINC` or `DANDI`), `Dataset` (e.g. `001412`) or `Folder` (e.g.
-`derivatives/registration`, for every file under it) column.
+`derivatives/registration`, for every file under it) column. To limit it to
+the files whose name ends with a BIDS suffix, before the extension, add a
+`Suffix` column (e.g. `DF` for `sub-MR243_stain-LY_DF.ome.zarr`).
 
 Rows add up: a file lists everyone whose rows match it, in the order of the
 rows. Spell each name the same way in every row: the dashboard filters by the
