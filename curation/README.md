@@ -104,8 +104,7 @@ modality, and rows that match no files. It writes a column for each role to
 
 The rows are ordered by subject (rows for every subject first), then modality,
 then role. A row without a modality goes with the modality of its files'
-extension or suffix (`.trk` tractograms with `Diffusion MRI`, and `uCT` files,
-which have no modality on the dashboard, as `Micro-CT`), or else with its
+extension (`.trk` tractograms with `Diffusion MRI`), or else with its
 subject's main modality. After editing the file, put it back in order with:
 
 ```bash

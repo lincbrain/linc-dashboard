@@ -22,10 +22,13 @@ modalities = {'oct': 'PS-OCT',
               'xpct': 'HiP-CT',
               'dwi': 'Diffusion MRI',
               'spim': 'Light-sheet microscopy',
-              'photo': 'Blockface photo'}
+              'photo': 'Blockface photo',
+              'uct': 'Micro-CT'}
 # Suffixes matched by a pattern instead: DF only in uppercase and not within a word, as in _DF.ome.zarr,
-# _DF_mask.ome.zarr or s01nDF.jp2, but not fODF, ODFs, .pdf or photographedfraction
-MODALITY_PATTERNS = {'df': re.compile(r'(?<![A-Z])DF(?![A-Za-z])')}
+# _DF_mask.ome.zarr or s01nDF.jp2, but not fODF, ODFs, .pdf or photographedfraction; uCT as written and not
+# within a word, as in _uCT.tiff, but not structure
+MODALITY_PATTERNS = {'df': re.compile(r'(?<![A-Z])DF(?![A-Za-z])'),
+                     'uct': re.compile(r'(?<![A-Za-z])uCT(?![A-Za-z])')}
 
 # Not validated (as by the BIDS validator); raw data may be under rawdata/
 BIDS_UNVALIDATED_FOLDERS = ('derivatives', 'sourcedata', 'code')
@@ -88,7 +91,7 @@ ROLES = ('Surgery', 'Staining', 'Data acquisition', 'Annotation', 'Data analysis
 # Columns of curation/people.csv that, when not empty, narrow the files a row applies to
 PEOPLE_MATCH_FIELDS = ('Archive', 'Dataset', 'Subject', 'Sample', 'Modality', 'Stain', 'Extension')
 # The section of curation/people.csv for rows without a modality, by their extension or suffix
-PEOPLE_SECTIONS = {'trk': 'Diffusion MRI', 'trk.gz': 'Diffusion MRI', 'uCT': 'Micro-CT'}
+PEOPLE_SECTIONS = {'trk': 'Diffusion MRI', 'trk.gz': 'Diffusion MRI'}
 
 # GitHub rejects files over 100 MB
 MAX_CSV_BYTES = 95_000_000
