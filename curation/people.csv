@@ -18,7 +18,7 @@ Subject,Sample,Modality,Stain,Extension,Suffix,Role,Person,Note
 ,,Micro-CT,,,,Data acquisition,Richard,
 ,,Micro-CT,,,,Data acquisition,Neha,
 MF282,,,,,,Surgery,Suzanne,
-MF282,,,,,,Staining,Zhuhao,
+MF282,,Light-sheet microscopy,,,,Staining,Zhuhao,
 MF282,,Light-sheet microscopy,,,,Data acquisition,Emine,
 MF282,,Light-sheet microscopy,,,,Data acquisition,Elizabeth,
 MF282,,Light-sheet microscopy,,,,Data analysis,James,
