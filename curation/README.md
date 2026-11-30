@@ -42,7 +42,8 @@ wins.
   mapping is read from the [identifier
   mapping](https://docs.lincbrain.org/data/identifiers/) in the LINC Docs on
   each run, so edit it there. Subjects are compared ignoring case and
-  punctuation (`CB1-SH2a` is `CB1SH2a`), after the mappings above.
+  punctuation (`CB1-SH2a` is `CB1SH2a`), after the mappings above. On the
+  dashboard, these notes link to the identifier mapping.
 
 The two derivatives notes are why derivatives cannot be validated as
 BIDS-Derivatives datasets. Source data is not validated as BIDS: it holds the

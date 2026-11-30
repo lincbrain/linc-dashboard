@@ -703,6 +703,7 @@ def load_identifiers(url=IDENTIFIERS_URL):
 
 
 def identifier_note(internal, published):
+    # The Files page links notes starting "Internal identifier " to the docs page (NOTE_LINKS in Files.jsx)
     if published.lower() == PUBLISHED_PENDING:
         return f'Internal identifier {internal}: published identifier pending'
     if published.lower() == PUBLISHED_NONE:

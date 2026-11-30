@@ -36,6 +36,26 @@ const NONE = "(none)";
 // Matches any value but NONE, e.g. any note
 const ANY = "(any)";
 
+// Notes that link to a page explaining them, by how they start (see identifier_note in extract_metadata.py)
+const NOTE_LINKS = [
+  {
+    prefix: "Internal identifier ",
+    url: "https://docs.lincbrain.org/data/identifiers/",
+    title: "See the identifier mapping in the LINC Docs",
+  },
+];
+
+function Note({ note }) {
+  const link = NOTE_LINKS.find(({ prefix }) => note.startsWith(prefix));
+  if (!link) return <span className={styles.note}>{note}</span>;
+  return (
+    <Link to={link.url} title={link.title} className={`${styles.note} ${styles.noteLink}`}>
+      {note}
+      <span aria-hidden="true"> ↗</span>
+    </Link>
+  );
+}
+
 // "DANDI:001412" -> { Archive: "DANDI", Dataset: "001412" }
 function splitId(id) {
   const [Archive, Dataset] = id.split(":");
@@ -107,12 +127,7 @@ const COLUMNS = [
         <Link to={assetFolderUrl(row)} title={`Open the folder on ${ARCHIVES[row.Archive]?.host ?? "its archive"}`}>
           {row.Path}
         </Link>
-        {row.NoteList[0] !== NONE &&
-          row.NoteList.map((note) => (
-            <span key={note} className={styles.note}>
-              {note}
-            </span>
-          ))}
+        {row.NoteList[0] !== NONE && row.NoteList.map((note) => <Note key={note} note={note} />)}
       </>
     ),
   },
