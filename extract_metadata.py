@@ -727,11 +727,12 @@ def load_identifiers(url=IDENTIFIERS_URL):
 
 
 def identifier_note(internal, published):
+    """None for internal only subjects, which have nothing to rename to."""
     # The Files page links notes starting "Internal identifier " to the docs page (NOTE_LINKS in Files.jsx)
     if published.lower() == PUBLISHED_PENDING:
         return f'Internal identifier {internal}: published identifier pending'
     if published.lower() == PUBLISHED_NONE:
-        return f'Internal identifier {internal}: no published identifier (internal only)'
+        return None
     return f'Internal identifier {internal}: published as {published}'
 
 
@@ -747,7 +748,9 @@ def apply_identifiers(df, index):
         if key != identifier_key(published):
             # Named with an internal identifier, e.g. I80
             internal = record['Subject']
-            add_note(record, identifier_note(internal, published))
+            note = identifier_note(internal, published)
+            if note:
+                add_note(record, note)
         record['Internal identifier'] = internal
         record['Published identifier'] = published
         record['Subject'] = subject

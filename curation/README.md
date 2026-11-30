@@ -37,10 +37,11 @@ wins.
   outside a `sourcedata/sub-<label>/` folder.
 
 - `Internal identifier <label>: published as <identifier>` (or `published
-  identifier pending`, or `no published identifier (internal only)`): files
-  named with an internal identifier, e.g. `I80`, published as `Ha1` (see
-  [Internal and published identifiers](#internal-and-published-identifiers)).
-  On the dashboard, these notes link to the identifier mapping.
+  identifier pending`): files named with an internal identifier, e.g. `I80`,
+  published as `Ha1` (see [Internal and published
+  identifiers](#internal-and-published-identifiers)). Subjects that are
+  internal only get no note. On the dashboard, these notes link to the
+  identifier mapping.
 
 The two derivatives notes are why derivatives cannot be validated as
 BIDS-Derivatives datasets. Source data is not validated as BIDS: it holds the
@@ -88,4 +89,5 @@ ignoring case and punctuation (`CB1-SH2a` is `CB1SH2a`), after the mappings in
 For files whose subject is in the identifier mapping, the `Subject` column of
 `lincbrain_assets.csv` has the merged identifier, and the `Internal identifier`
 and `Published identifier` columns have both; the dashboard shows them under
-the subject. Files named with an internal identifier also get a note.
+the subject. Files named with an internal identifier also get a note, unless
+the subject is internal only.
