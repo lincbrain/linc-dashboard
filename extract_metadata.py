@@ -858,8 +858,8 @@ def people_section(row, modalities_by_subject):
 
 
 def order_people(path, df):
-    """curation/people.csv's header and rows, in order: by modality (see people_section), then subject (rows for
-    every subject first), then role. Rows that are otherwise equal keep their order, and so do their names."""
+    """curation/people.csv's header and rows, in order: by subject (rows for every subject first), then modality
+    (see people_section), then role. Rows that are otherwise equal keep their order, and so do their names."""
     header, *rows = list(csv.reader(io.StringIO(Path(path).read_text())))
     modalities_by_subject = main_modalities(df)
 
@@ -868,7 +868,7 @@ def order_people(path, df):
         fields = dict(zip(header, row))
         subject = fields.get('Subject', '')
         role = fields.get('Role', '')
-        return (people_section(fields, modalities_by_subject).lower() or '~', bool(subject), natural_key(subject),
+        return (bool(subject), natural_key(subject), people_section(fields, modalities_by_subject).lower() or '~',
                 ROLES.index(role) if role in ROLES else len(ROLES),
                 fields.get('Archive', ''), fields.get('Dataset', ''),
                 fields.get('Folder', ''), fields.get('Extension', ''), fields.get('Suffix', ''), number)
