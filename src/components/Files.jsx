@@ -43,6 +43,7 @@ import {
   inMonthRange,
   matchesPeople,
   peopleByRole,
+  peopleNotes,
   peopleOf,
 } from "./overview";
 import styles from "./Files.module.css";
@@ -227,7 +228,7 @@ const COLUMNS_WITH_PEOPLE = COLUMNS.flatMap((column) =>
           label: "People",
           description: PEOPLE_DESCRIPTION,
           sortValue: (row) => peopleOf(row).join(", "),
-          render: (row) => <PeopleList people={row.People} />,
+          render: (row) => <PeopleList people={row.People} notes={row.PeopleNotes} />,
         },
       ]
     : [column],
@@ -247,6 +248,7 @@ function prepareFiles(rows) {
           if (split) file[`${key}List`] = file[key] === NONE ? [NONE] : file[key].split(split);
         }
         file.People = peopleByRole(row);
+        file.PeopleNotes = peopleNotes(row);
         learnIdentifiers(file);
         // Either identifier finds a subject in the identifier mapping
         file.searchText = [

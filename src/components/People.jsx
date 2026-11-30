@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Missing } from "./DataTable";
 import { compareLabels, formatBytes } from "./data";
 import { NONE, ROLES } from "./overview";
@@ -47,8 +48,8 @@ export function PeopleFilters({ show, filters, personSizes, roleSizes, onChange 
   );
 }
 
-// A file's or dataset's people, by role
-export function PeopleList({ people }) {
+// A file's or dataset's people, by role, with their notes, e.g. "Nate (Blockface imaging)"
+export function PeopleList({ people, notes = {} }) {
   const roles = ROLES.filter((role) => people[role]?.length);
   if (roles.length === 0) return <Missing />;
   return (
@@ -56,7 +57,15 @@ export function PeopleList({ people }) {
       {roles.map((role) => (
         <div key={role} className={styles.role}>
           <dt>{role}</dt>
-          <dd>{people[role].join(", ")}</dd>
+          <dd>
+            {people[role].map((person, index) => (
+              <Fragment key={person}>
+                {index > 0 && ", "}
+                {person}
+                {notes[role]?.[person] && <span className={styles.note}> ({notes[role][person]})</span>}
+              </Fragment>
+            ))}
+          </dd>
         </div>
       ))}
     </dl>

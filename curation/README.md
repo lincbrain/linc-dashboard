@@ -80,7 +80,7 @@ role:
 | `Extension` | Only the files with this extension, as on the dashboard, e.g. `trk`; compressed files have their own, e.g. `trk.gz`. Optional. |
 | `Role` | `Surgery`, `Staining`, `Data acquisition`, `Annotation` or `Data analysis` |
 | `Person` | The person's name, as it should appear on the dashboard |
-| `Note` | What the row is about, e.g. `Staining post blockface sectioning`, for whoever edits the file: not shown on the dashboard. Optional. |
+| `Note` | Shown after the person's name on the dashboard, e.g. `Blockface imaging` for `Nate (Blockface imaging)`. Cannot contain `;`. Optional. |
 
 A row applies to the files that match all of its non-empty columns, in every
 dataset, including datasets added later. For example,
@@ -104,7 +104,10 @@ Rows add up: a file lists everyone whose rows match it, in the order of the
 rows. Spell each name the same way in every row: the dashboard filters by the
 exact name. `extract_metadata.py` warns about rows with an unknown role or
 modality, and rows that match no files. It writes a column for each role to
-`lincbrain_assets.csv`, with the people separated by `; `.
+`lincbrain_assets.csv`, with the people separated by `; `, and a `People notes`
+column with their notes (e.g. `Data acquisition: Nate: Blockface imaging`). In
+the Datasets table, a note shows only when it is the same for all of the
+person's files in that role.
 
 The rows are ordered by subject (rows for every subject first), then modality,
 then role. A row without a modality goes with the modality of its files'

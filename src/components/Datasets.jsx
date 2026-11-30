@@ -98,7 +98,7 @@ const PEOPLE_COLUMN = {
   label: "People",
   description: PEOPLE_DESCRIPTION,
   sortValue: (row) => peopleOf(row).join(", "),
-  render: (row) => <PeopleList people={row.People} />,
+  render: (row) => <PeopleList people={row.People} notes={row.PeopleNotes} />,
 };
 const DATASET_COLUMNS_WITH_PEOPLE = DATASET_COLUMNS.flatMap((column) =>
   column.key === "Samples" ? [column, PEOPLE_COLUMN] : [column],
@@ -119,6 +119,8 @@ function summarizeDatasets(files, names) {
         samples: new Set(),
         extensions: new Set(),
         people: Object.fromEntries(ROLES.map((role) => [role, new Set()])),
+        // { role: Map(person -> { notes: Set, missing: whether some of their files have no note }) }
+        notes: Object.fromEntries(ROLES.map((role) => [role, new Map()])),
         first: "",
         last: "",
       };
@@ -130,7 +132,16 @@ function summarizeDatasets(files, names) {
     group.subjects.add(file.Subject);
     if (file.Sample) group.samples.add(sampleKey(file));
     if (file.Extension) group.extensions.add(file.Extension);
-    for (const role of ROLES) for (const person of peopleOf(file, role)) group.people[role].add(person);
+    for (const role of ROLES) {
+      for (const person of peopleOf(file, role)) {
+        group.people[role].add(person);
+        let note = group.notes[role].get(person);
+        if (!note) group.notes[role].set(person, (note = { notes: new Set(), missing: false }));
+        const text = file.PeopleNotes[role]?.[person];
+        if (text) note.notes.add(text);
+        else note.missing = true;
+      }
+    }
     if (file.Uploaded) {
       if (!group.first || file.Uploaded < group.first) group.first = file.Uploaded;
       if (file.Uploaded > group.last) group.last = file.Uploaded;
@@ -146,6 +157,17 @@ function summarizeDatasets(files, names) {
     Samples: group.samples.size,
     Extension: [...group.extensions],
     People: Object.fromEntries(ROLES.map((role) => [role, [...group.people[role]].sort(compareLabels)])),
+    // A note only when it is the same for all of the person's files in the role, e.g. not for Nate's PS-OCT
+    PeopleNotes: Object.fromEntries(
+      ROLES.map((role) => [
+        role,
+        Object.fromEntries(
+          [...group.notes[role]]
+            .filter(([, note]) => !note.missing && note.notes.size === 1)
+            .map(([person, note]) => [person, [...note.notes][0]]),
+        ),
+      ]),
+    ),
     "First uploaded": group.first,
     "Last uploaded": group.last,
     "Invalid BIDS": group.invalidBids,

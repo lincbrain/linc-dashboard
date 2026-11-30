@@ -90,6 +90,8 @@ NOTE_SEPARATOR = '; '
 ROLES = ('Surgery', 'Staining', 'Data acquisition', 'Annotation', 'Data analysis')
 # Columns of curation/people.csv that, when not empty, narrow the files a row applies to
 PEOPLE_MATCH_FIELDS = ('Archive', 'Dataset', 'Subject', 'Sample', 'Modality', 'Stain', 'Extension')
+# Column of the assets CSV with the people's notes, e.g. "Data acquisition: Nate: Blockface imaging"
+PEOPLE_NOTES = 'People notes'
 # The section of curation/people.csv for rows without a modality, by their extension or suffix
 PEOPLE_SECTIONS = {'trk': 'Diffusion MRI', 'trk.gz': 'Diffusion MRI'}
 
@@ -793,6 +795,10 @@ def load_people(path=PEOPLE_CSV, index=None):
         if row.get('Subject'):
             row['Subject'] = subject_of(row['Subject'], index or {})
         row['Person'] = row['Person'].strip()
+        row['Note'] = row.get('Note', '').strip()
+        if NOTE_SEPARATOR.strip() in row['Note']:
+            warn(f"{path}: the note of {row['Person']} cannot contain {NOTE_SEPARATOR.strip()!r}: {row['Note']!r}")
+            row['Note'] = row['Note'].replace(NOTE_SEPARATOR.strip(), ',')
         if row['Role'] not in ROLES:
             warn(f"{path}: unknown role {row['Role']!r} for {row['Person']} (not one of {', '.join(ROLES)})")
             continue
@@ -809,8 +815,9 @@ def name_suffix(path):
 
 
 def apply_people(df, people):
-    """Add a column for each role, with the people of the rows that match each file."""
+    """Add a column for each role, with the people of the rows that match each file, and their notes."""
     names = {role: {} for role in ROLES}  # {role: {row index: [person]}}
+    notes = {}  # {row index: {(role, person): [note]}}
     suffixes = None
     for row in people:
         match = pd.Series(True, index=df.index)
@@ -830,8 +837,19 @@ def apply_people(df, people):
             listed = names[row['Role']].setdefault(index, [])
             if row['Person'] not in listed:
                 listed.append(row['Person'])
-    return df.assign(**{role: [NOTE_SEPARATOR.join(by_index.get(index, ())) for index in range(len(df))]
-                        for role, by_index in names.items()})
+            if row['Note']:
+                texts = notes.setdefault(index, {}).setdefault((row['Role'], row['Person']), [])
+                if row['Note'] not in texts:
+                    texts.append(row['Note'])
+
+    def notes_of(index):
+        by_person = sorted(notes.get(index, {}).items(), key=lambda item: ROLES.index(item[0][0]))
+        return NOTE_SEPARATOR.join(f"{role}: {person}: {', '.join(texts)}" for (role, person), texts in by_person)
+
+    columns = {role: [NOTE_SEPARATOR.join(by_index.get(index, ())) for index in range(len(df))]
+               for role, by_index in names.items()}
+    columns[PEOPLE_NOTES] = [notes_of(index) for index in range(len(df))]
+    return df.assign(**columns)
 
 
 def natural_key(text):

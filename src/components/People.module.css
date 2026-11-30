@@ -26,6 +26,10 @@
   color: var(--ifm-color-emphasis-700);
 }
 
+.note {
+  color: var(--ifm-color-emphasis-700);
+}
+
 .role dd {
   margin: 0;
   overflow-wrap: break-word;

@@ -33,12 +33,16 @@ export const ROLES = ["Surgery", "Staining", "Data acquisition", "Annotation", "
 export const PEOPLE_DESCRIPTION =
   "The people who did the surgeries (e.g. injections), stained the tissue, acquired the data, annotated it and analyzed it.";
 
+// Column of the assets CSV with the people's notes, e.g. "Data acquisition: Nate: Blockface imaging; ..."
+const PEOPLE_NOTES = "People notes";
+
 // A missing value that can be chosen, e.g. the Person filter's "No one listed"
 export const NONE = "(none)";
 
 // Shared by the files with no people, most of them
 const NO_PEOPLE = Object.freeze({});
 const NO_ONE = Object.freeze([]);
+const NO_NOTES = Object.freeze({});
 
 // e.g. { Staining: ["A", "B"], "Data analysis": ["C"] }
 export function peopleByRole(row) {
@@ -49,6 +53,17 @@ export function peopleByRole(row) {
     people[role] = row[role].split("; ");
   }
   return people;
+}
+
+// e.g. { "Data acquisition": { Nate: "Blockface imaging" } }
+export function peopleNotes(row) {
+  if (!row[PEOPLE_NOTES]) return NO_NOTES;
+  const notes = {};
+  for (const entry of row[PEOPLE_NOTES].split("; ")) {
+    const [role, person, ...note] = entry.split(": ");
+    if (note.length) (notes[role] ??= {})[person] = note.join(": ");
+  }
+  return notes;
 }
 
 // A file's (or dataset's) people in the role, or in any role
@@ -123,6 +138,7 @@ function prepareFiles(rows) {
         Uploaded: row.Uploaded || "",
         BIDS: row.BIDS || "",
         People: peopleByRole(row),
+        PeopleNotes: peopleNotes(row),
       })),
     );
   }
