@@ -1,6 +1,9 @@
+import csv
+import io
 import math
 import os
 import re
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from fnmatch import fnmatch
@@ -84,6 +87,8 @@ NOTE_SEPARATOR = '; '
 ROLES = ('Surgery', 'Staining', 'Data acquisition', 'Annotation', 'Data analysis')
 # Columns of curation/people.csv that, when not empty, narrow the files a row applies to
 PEOPLE_MATCH_FIELDS = ('Archive', 'Dataset', 'Subject', 'Sample', 'Modality', 'Stain', 'Extension')
+# The section of curation/people.csv for rows without a modality, by their extension or suffix
+PEOPLE_SECTIONS = {'trk': 'Diffusion MRI', 'trk.gz': 'Diffusion MRI', 'uCT': 'Micro-CT'}
 
 # GitHub rejects files over 100 MB
 MAX_CSV_BYTES = 95_000_000
@@ -826,6 +831,71 @@ def apply_people(df, people):
                         for role, by_index in names.items()})
 
 
+def natural_key(text):
+    """Orders numbers by value: MF282 < MF283, slice9 < slice10."""
+    return [int(part) if part.isdigit() else part.lower() for part in re.split(r'(\d+)', text)]
+
+
+def main_modalities(df):
+    """{identifier_key(label): the known modality of most of the subject's files}, for each identifier."""
+    known = df[df['Modality'] != UNKNOWN]
+    columns = [column for column in ('Subject', 'Internal identifier', 'Published identifier') if column in known]
+    labels = pd.concat([known[[column, 'Modality']].set_axis(['Label', 'Modality'], axis=1) for column in columns])
+    labels = labels[(labels['Label'] != '') & ~labels['Label'].str.lower().isin((PUBLISHED_PENDING, PUBLISHED_NONE))]
+    counts = labels.assign(Key=labels['Label'].map(identifier_key)).groupby(['Key', 'Modality']).size()
+    return {key: modality for (key, modality), _ in counts.sort_values(ascending=False).groupby(level=0).head(1).items()}
+
+
+def people_section(row, modalities_by_subject):
+    """The modality a row of curation/people.csv is about: its own, its files' (by extension or suffix) or else
+    its subject's."""
+    if row.get('Modality'):
+        return row['Modality']
+    for field in ('Extension', 'Suffix'):
+        if row.get(field) in PEOPLE_SECTIONS:
+            return PEOPLE_SECTIONS[row[field]]
+    return modalities_by_subject.get(identifier_key(row.get('Subject', '')), '')
+
+
+def order_people(path, df):
+    """curation/people.csv's header and rows, in order: by modality (see people_section), then subject (rows for
+    every subject first), then role. Rows that are otherwise equal keep their order, and so do their names."""
+    header, *rows = list(csv.reader(io.StringIO(Path(path).read_text())))
+    modalities_by_subject = main_modalities(df)
+
+    def key(item):
+        number, row = item
+        fields = dict(zip(header, row))
+        subject = fields.get('Subject', '')
+        role = fields.get('Role', '')
+        return (people_section(fields, modalities_by_subject).lower() or '~', bool(subject), natural_key(subject),
+                fields.get('Archive', ''), fields.get('Dataset', ''),
+                ROLES.index(role) if role in ROLES else len(ROLES),
+                fields.get('Folder', ''), fields.get('Extension', ''), fields.get('Suffix', ''), number)
+
+    return header, [row for _, row in sorted(enumerate(rows), key=key)]
+
+
+def people_in_order(df, path=PEOPLE_CSV):
+    if not os.path.exists(path):
+        return True
+    header, rows = order_people(path, df)
+    return list(csv.reader(io.StringIO(Path(path).read_text()))) == [header] + rows
+
+
+def sort_people(path=PEOPLE_CSV, assets=ASSETS_CSV):
+    """Rewrite curation/people.csv in order (see order_people), with the subjects' modalities of the last run."""
+    df = read_strings(assets, usecols=lambda column: column in {
+        'Archive', 'Dataset', 'Path', 'Subject', 'Internal identifier', 'Published identifier', 'Modality', 'Note'})
+    # e.g. MF283's light-sheet folders
+    df = apply_mappings(df, load_mappings())
+    header, rows = order_people(path, df)
+    buffer = io.StringIO()
+    csv.writer(buffer, lineterminator='\n').writerows([header] + rows)
+    Path(path).write_text(buffer.getvalue())
+    print(f'{path}: {len(rows)} rows in order')
+
+
 def summarize_unmapped(df, depth=UNMAPPED_FOLDER_DEPTH):
     """Folders with files of unknown modality or subject."""
     unknown = df[(df['Modality'] == UNKNOWN) | (df['Subject'] == UNKNOWN)]
@@ -851,7 +921,10 @@ def write_csvs(df, df_names, directory='./static', unmapped_path=UNMAPPED_CSV):
     summarize_unmapped(df).to_csv(unmapped_path, index=False)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and sys.argv[1:] == ['--sort-people']:
+    # After editing curation/people.csv
+    sort_people()
+elif __name__ == "__main__":
     cache = load_cache()
     assets, names = [], []
     for archive, config in ARCHIVES.items():
@@ -872,4 +945,6 @@ if __name__ == "__main__":
     df = apply_identifiers(df, index)
     df = apply_sample_names(df, load_sample_names(index=index))
     df = apply_people(df, load_people(index=index))
+    if not people_in_order(df):
+        warn(f'{PEOPLE_CSV} is not in order: run python extract_metadata.py --sort-people')
     write_csvs(df, pd.concat(names, ignore_index=True))

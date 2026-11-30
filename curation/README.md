@@ -102,11 +102,19 @@ exact name. `extract_metadata.py` warns about rows with an unknown role or
 modality, and rows that match no files. It writes a column for each role to
 `lincbrain_assets.csv`, with the people separated by `; `.
 
-Keep the rows ordered by modality, then subject (rows for every subject
-first), then role. A row without a modality goes with the modality of the
-files it covers, e.g. `.trk` tractograms with `Diffusion MRI`, and `uCT`
-files, which have no modality on the dashboard, as micro-CT: between
-`Light-sheet microscopy` and `PS-OCT`.
+The rows are ordered by modality, then subject (rows for every subject first),
+then role. A row without a modality goes with the modality of its files'
+extension or suffix (`.trk` tractograms with `Diffusion MRI`, and `uCT` files,
+which have no modality on the dashboard, as `Micro-CT`), or else with its
+subject's main modality. After editing the file, put it back in order with:
+
+```bash
+python extract_metadata.py --sort-people
+```
+
+It keeps the order of the names within each group, which is the order the
+dashboard lists them in. Each run of `extract_metadata.py` warns if the file
+is out of order.
 
 ## `unmapped.csv` (generated)
 
