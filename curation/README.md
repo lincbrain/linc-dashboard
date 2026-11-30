@@ -83,16 +83,17 @@ role:
 | `Modality` | Only the files of this modality, e.g. `PS-OCT`. Optional. |
 | `Stain` | Only the files with this BIDS `stain-` label, e.g. `LY`. Optional. |
 | `Extension` | Only the files with this extension, as on the dashboard, e.g. `trk`; compressed files have their own, e.g. `trk.gz`. Optional. |
+| `Suffix` | Only the files whose name ends with this BIDS suffix, before the extension, e.g. `uCT` for `sub-I58_sample-blockIC1_chunk-0001_uCT.tiff`. Optional. |
 | `Role` | `Surgery`, `Staining`, `Data acquisition`, `Annotation` or `Data analysis` |
 | `Person` | The person's name, as it should appear on the dashboard |
 | `Note` | What the row is about, e.g. `Staining post blockface sectioning`, for whoever edits the file: not shown on the dashboard. Optional. |
 
 A row applies to the files that match all of its non-empty columns. For
-example, `LINC,000003,,MR256,,,LY,,Staining,Jane Doe,` lists Jane Doe for the
+example, `LINC,000003,,MR256,,,LY,,,Staining,Jane Doe,` lists Jane Doe for the
 staining of subject MR256's LY-stained files in LINC:000003, and
-`DANDI,001412,derivatives/registration,,,,,,Data analysis,John Roe,` lists
+`DANDI,001412,derivatives/registration,,,,,,,Data analysis,John Roe,` lists
 John Roe for the analysis of every file under that folder.
-`,,,,,HiP-CT,,,Data acquisition,Jane Doe,` lists Jane Doe for the acquisition
+`,,,,,HiP-CT,,,,Data acquisition,Jane Doe,` lists Jane Doe for the acquisition
 of the HiP-CT files of every dataset, including datasets added later.
 
 Rows add up: a file lists everyone whose rows match it, in the order of the
@@ -103,7 +104,9 @@ modality, and rows that match no files. It writes a column for each role to
 
 Keep the rows ordered by modality, then subject (rows for every subject
 first), then role. A row without a modality goes with the modality of the
-files it covers, e.g. `.trk` tractograms with `Diffusion MRI`.
+files it covers, e.g. `.trk` tractograms with `Diffusion MRI`, and `uCT`
+files, which have no modality on the dashboard, as micro-CT: between
+`Light-sheet microscopy` and `PS-OCT`.
 
 ## `unmapped.csv` (generated)
 

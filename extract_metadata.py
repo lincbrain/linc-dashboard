@@ -795,9 +795,15 @@ def load_people(path=PEOPLE_CSV, index=None):
     return people
 
 
+def name_suffix(path):
+    """The BIDS suffix of a file name, e.g. uCT for sub-I58_sample-blockIC1_chunk-0001_uCT.tiff."""
+    return path.split('/')[-1].split('.', 1)[0].rsplit('_', 1)[-1]
+
+
 def apply_people(df, people):
     """Add a column for each role, with the people of the rows that match each file."""
     names = {role: {} for role in ROLES}  # {role: {row index: [person]}}
+    suffixes = None
     for row in people:
         match = pd.Series(True, index=df.index)
         if row['Folder']:
@@ -805,6 +811,10 @@ def apply_people(df, people):
         for field in PEOPLE_MATCH_FIELDS:
             if row.get(field):
                 match &= df[field] == row[field]
+        if row.get('Suffix'):
+            if suffixes is None:
+                suffixes = df['Path'].map(name_suffix)
+            match &= suffixes == row['Suffix']
         indices = match.to_numpy().nonzero()[0]
         if not len(indices):
             warn(f"{PEOPLE_CSV}, line {row['_line']}: no files match ({row['Role']}, {row['Person']})")
