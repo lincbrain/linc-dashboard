@@ -51,7 +51,6 @@
   white-space: nowrap;
 }
 
-/* Compound selectors: the minifier can move a lone .highlight ahead of the header rules */
 .rowHeader.highlight,
 .columnHeader.highlight {
   color: var(--ifm-color-primary);
