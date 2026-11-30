@@ -76,9 +76,7 @@ role:
 | Column | Meaning |
 | --- | --- |
 | `Subject` | Only the files of this subject, by either of its identifiers (e.g. `I80` or `Ha1`). Optional. |
-| `Sample` | Only the files of this sample (as shown on the dashboard, after `samples.csv`), e.g. `slice079`. Optional. |
 | `Modality` | Only the files of this modality, e.g. `PS-OCT`. Optional. |
-| `Stain` | Only the files with this BIDS `stain-` label, e.g. `LY`. Optional. |
 | `Extension` | Only the files with this extension, as on the dashboard, e.g. `trk`; compressed files have their own, e.g. `trk.gz`. Optional. |
 | `Role` | `Surgery`, `Staining`, `Data acquisition`, `Annotation` or `Data analysis` |
 | `Person` | The person's name, as it should appear on the dashboard |
@@ -86,16 +84,21 @@ role:
 
 A row applies to the files that match all of its non-empty columns, in every
 dataset, including datasets added later. For example,
-`MR256,,,LY,,Staining,Jane Doe,` lists Jane Doe for the staining of subject
-MR256's LY-stained files, `,,HiP-CT,,,Data acquisition,Jane Doe,` for the
-acquisition of all HiP-CT files, and `,,,,trk,Data analysis,Jane Doe,` for the
-analysis of all `.trk` tractograms.
+`MF282,Light-sheet microscopy,,Data acquisition,Jane Doe,` lists Jane Doe for
+the acquisition of MF282's light-sheet files, `,HiP-CT,,Data acquisition,Jane Doe,`
+for the acquisition of all HiP-CT files, and `,,trk,Data analysis,Jane Doe,`
+for the analysis of all `.trk` tractograms.
 
-To limit a row to one archive, dataset or folder within a dataset, add an
-`Archive` (`LINC` or `DANDI`), `Dataset` (e.g. `001412`) or `Folder` (e.g.
-`derivatives/registration`, for every file under it) column. To limit it to
-the files whose name ends with a BIDS suffix, before the extension, add a
-`Suffix` column (e.g. `DF` for `sub-MR243_stain-LY_DF.ome.zarr`).
+To limit rows further, add any of these columns:
+
+| Column | Meaning |
+| --- | --- |
+| `Archive` | `LINC` (lincbrain.org) or `DANDI` (dandiarchive.org) |
+| `Dataset` | Dataset identifier, e.g. `001412` |
+| `Folder` | Folder within the dataset, e.g. `derivatives/registration`; the row applies to every file under it |
+| `Sample` | Sample, as shown on the dashboard (after `samples.csv`), e.g. `slice079` |
+| `Stain` | BIDS `stain-` label, e.g. `LY` |
+| `Suffix` | BIDS suffix at the end of the file name, before the extension, e.g. `DF` for `sub-MR243_stain-LY_DF.ome.zarr` |
 
 Rows add up: a file lists everyone whose rows match it, in the order of the
 rows. Spell each name the same way in every row: the dashboard filters by the
