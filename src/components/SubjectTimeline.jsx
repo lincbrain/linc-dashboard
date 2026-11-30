@@ -7,7 +7,7 @@ import { compareLabels, countOf, internalIdOf } from "./data";
 import { dayValue, longMonth, monthEndValue, openingIndex, shortMonth, useElementWidth, useScrollLeft } from "./charts";
 import { keepInside } from "./popover";
 import { NOT_SUBJECTS, compareSubjects, filesLink } from "./overview";
-import { internalIdTitle } from "./SubjectName";
+import { useInternalIdTip } from "./SubjectName";
 import styles from "./Charts.module.css";
 import subjectStyles from "./SubjectName.module.css";
 
@@ -46,25 +46,20 @@ const UNDERLINE_OFFSET = 3.5;
 
 // A lane's subject; one with a published identifier is underlined like SubjectName and shows its internal one on hover
 function LaneLabel({ subject, y }) {
-  const title = internalIdTitle(subject);
+  const hasInternalId = Boolean(internalIdOf(subject));
+  const [tipProps, tip] = useInternalIdTip(subject);
   const textRef = useRef(null);
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
-    if (title) setWidth(textRef.current.getComputedTextLength());
-  }, [title, subject]);
+    if (hasInternalId) setWidth(textRef.current.getComputedTextLength());
+  }, [hasInternalId, subject]);
   return (
     <>
-      <text
-        ref={textRef}
-        x="0"
-        y={y}
-        fontSize="12"
-        fill="var(--ifm-font-color-base)"
-        className={title ? subjectStyles.svgText : undefined}>
-        {title && <title>{title}</title>}
+      <text ref={textRef} x="0" y={y} fontSize="12" fill="var(--ifm-font-color-base)" {...tipProps}>
         {subject}
       </text>
-      {title && width > 0 && (
+      {tip}
+      {hasInternalId && width > 0 && (
         <line
           x1="0"
           x2={width}
