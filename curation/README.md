@@ -88,9 +88,9 @@ ignoring case and punctuation (`CB1-SH2a` is `CB1SH2a`), after the mappings in
 
 For files whose subject is in the identifier mapping, the `Subject` column of
 `lincbrain_assets.csv` has the merged identifier, and the `Internal identifier`
-and `Published identifier` columns have both. The dashboard shows a subject
-with a published identifier as `Ha1/I80` (published/internal), and one that is
-pending or internal only by its internal identifier, e.g. `I35`; the Files
-page's Subject column gives both, as `Internal ID: I80` and `Published ID: Ha1`.
+and `Published identifier` columns have both. The dashboard shows the merged
+identifier, e.g. `Ha1` (with the files named `I80`) or `I35`. The Files page's
+Subject column gives both, as `Published ID: Ha1` and `Internal ID: I80`, and
+its Subject dropdown lists `Ha1/I80`.
 Files named with an internal identifier also get a note, unless the subject is
 internal only.

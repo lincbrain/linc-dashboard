@@ -66,11 +66,11 @@ function SubjectIdentifiers({ file }) {
   return (
     <span className={styles.identifiers}>
       <span>
-        <span className={styles.identifierLabel}>Internal ID:</span> {file["Internal identifier"]}
-      </span>
-      <span>
         <span className={styles.identifierLabel}>Published ID:</span>{" "}
         <span className={isPublishedIdentifier(published) ? undefined : styles.muted}>{published}</span>
+      </span>
+      <span>
+        <span className={styles.identifierLabel}>Internal ID:</span> {file["Internal identifier"]}
       </span>
     </span>
   );
@@ -141,7 +141,7 @@ const COLUMNS = [
   {
     key: "Subject",
     label: "Subject",
-    description: "Internal and published identifiers, for subjects in the LINC identifier mapping",
+    description: "Published and internal identifiers, for subjects in the LINC identifier mapping",
     nowrap: true,
     sortValue: (row) => subjectLabel(row.Subject),
     render: (row) => <SubjectIdentifiers file={row} />,

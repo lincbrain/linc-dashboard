@@ -37,7 +37,8 @@ export function isPublishedIdentifier(value) {
 }
 
 // Subjects in the identifier mapping (https://docs.lincbrain.org/data/identifiers/) with a published
-// identifier -> "Hb0/I58" (published/internal); learned from the CSV rows by learnSubjectLabel
+// identifier -> "Hb0/I58" (published/internal), for the Files page's Subject dropdown; learned from the CSV
+// rows by learnSubjectLabel
 const subjectLabels = new Map();
 
 export function learnSubjectLabel(row) {

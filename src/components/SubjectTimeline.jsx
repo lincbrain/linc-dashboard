@@ -3,7 +3,7 @@ import { useHistory } from "@docusaurus/router";
 import { useBaseUrlUtils } from "@docusaurus/useBaseUrl";
 import ChartCard from "./ChartCard";
 import { ModalityLegend, compareModalities, modalityColor } from "./modalities";
-import { compareLabels, countOf, subjectLabel } from "./data";
+import { compareLabels, countOf } from "./data";
 import { dayValue, longMonth, monthEndValue, openingIndex, shortMonth, useElementWidth, useScrollLeft } from "./charts";
 import { keepInside } from "./popover";
 import { NOT_SUBJECTS, compareSubjects, filesLink } from "./overview";
@@ -136,7 +136,7 @@ export default memo(function SubjectTimeline({ files, basis, months, linkFilters
         {lanes.map((lane, j) => (
           <g key={lane.subject}>
             <text x="0" y={tops[j] + 10} fontSize="12" fill="var(--ifm-font-color-base)">
-              {subjectLabel(lane.subject)}
+              {lane.subject}
             </text>
             <text x="0" y={tops[j] + 23} fontSize="10" fill="var(--ifm-color-emphasis-600)">
               {lane.datasetLines.map((line, i) => (
@@ -186,7 +186,7 @@ export default memo(function SubjectTimeline({ files, basis, months, linkFilters
                 className={styles.hit}
                 tabIndex={0}
                 role="link"
-                aria-label={`${subjectLabel(item.subject)}, ${item.modality}: ${verb} ${range}, ${countOf(item.files, "file")}${
+                aria-label={`${item.subject}, ${item.modality}: ${verb} ${range}, ${countOf(item.files, "file")}${
                   item.samples.size ? `, ${countOf(item.samples.size, "sample")}` : ""
                 }. View files.`}
                 onPointerEnter={() => setActive(key)}
@@ -273,7 +273,7 @@ export default memo(function SubjectTimeline({ files, basis, months, linkFilters
             bottom: below ? undefined : (frame?.offsetHeight ?? height) - top - 18,
           }}>
           <div className={styles.tooltipTitle}>
-            {subjectLabel(item.subject)} · {item.modality}
+            {item.subject} · {item.modality}
           </div>
           <div>
             <strong>{item.first === item.last ? item.first : `${item.first} – ${item.last}`}</strong>

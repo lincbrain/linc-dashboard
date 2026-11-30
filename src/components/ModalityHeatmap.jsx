@@ -1,7 +1,6 @@
 import { memo, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import Link from "@docusaurus/Link";
-import { subjectLabel } from "./data";
 import { compareSubjects, filesLink } from "./overview";
 import styles from "./ModalityHeatmap.module.css";
 
@@ -54,7 +53,7 @@ export default memo(function ModalityHeatmap({ subjectsByModality, linkFilters =
                   key={subject}
                   scope="col"
                   className={clsx(styles.columnHeader, active?.subject === subject && styles.highlight)}>
-                  <span>{subjectLabel(subject)}</span>
+                  <span>{subject}</span>
                 </th>
               ))}
             </tr>
@@ -69,7 +68,7 @@ export default memo(function ModalityHeatmap({ subjectsByModality, linkFilters =
                 </th>
                 {subjects.map((subject) => {
                   const available = modality.subjects.has(subject);
-                  const label = `${subjectLabel(subject)}, ${modality.name}: ${available ? "data available" : "no data"}`;
+                  const label = `${subject}, ${modality.name}: ${available ? "data available" : "no data"}`;
                   const handlers = {
                     onPointerEnter: (event) => show(event, modality.name, subject, available),
                     onFocus: (event) => show(event, modality.name, subject, available),
@@ -101,7 +100,7 @@ export default memo(function ModalityHeatmap({ subjectsByModality, linkFilters =
           <div className={styles.tooltip} style={{ left: active.left, top: active.top }} role="presentation">
             <strong>{active.available ? "Data available" : "No data"}</strong>
             <span>
-              {subjectLabel(active.subject)} · {active.modality}
+              {active.subject} · {active.modality}
             </span>
             {active.available && <span className={styles.hint}>Select to view files</span>}
           </div>

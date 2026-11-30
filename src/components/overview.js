@@ -2,7 +2,7 @@
 import { useDeferredValue, useMemo } from "react";
 import useUrlFilters, { filtersToSearch } from "./useUrlFilters";
 import { MODALITIES, UNKNOWN_MODALITY, compareModalities } from "./modalities";
-import { archiveOf, compareLabels, datasetId, learnSubjectLabel, toNumber } from "./data";
+import { archiveOf, compareLabels, datasetId, toNumber } from "./data";
 
 export const OVERVIEW_FILTERS = {
   Modality: { param: "modality", multi: true },
@@ -53,7 +53,6 @@ const preparedFiles = new WeakMap();
 
 function prepareFiles(rows) {
   if (!preparedFiles.has(rows)) {
-    rows.forEach(learnSubjectLabel);
     preparedFiles.set(
       rows,
       rows.map((row) => ({
