@@ -36,6 +36,14 @@ wins.
 - `Not in a subject folder: move to sourcedata/sub-<label>/`: source data
   outside a `sourcedata/sub-<label>/` folder.
 
+- `Internal identifier <label>: published as <identifier>` (or `published
+  identifier pending`, or `no published identifier (internal only)`): files
+  whose subject is an internal identifier, e.g. `I80`, published as `Ha1`. The
+  mapping is read from the [identifier
+  mapping](https://docs.lincbrain.org/data/identifiers/) in the LINC Docs on
+  each run, so edit it there. Subjects are compared ignoring case and
+  punctuation (`CB1-SH2a` is `CB1SH2a`), after the mappings above.
+
 The two derivatives notes are why derivatives cannot be validated as
 BIDS-Derivatives datasets. Source data is not validated as BIDS: it holds the
 data before conversion, in any format.

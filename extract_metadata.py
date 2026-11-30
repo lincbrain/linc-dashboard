@@ -37,6 +37,12 @@ UNMAPPED_CSV = './curation/unmapped.csv'
 SAMPLES_CSV = './curation/samples.csv'
 UNMAPPED_FOLDER_DEPTH = 3
 
+# Internal and published subject identifiers: the source of https://docs.lincbrain.org/data/identifiers/
+IDENTIFIERS_URL = 'https://raw.githubusercontent.com/lincbrain/linc-docs/main/docs/data/identifiers.md'
+# Published identifiers that are not identifiers
+PUBLISHED_PENDING = 'pending'
+PUBLISHED_NONE = 'internal only'
+
 # Keyed by dataset identifier prefix, e.g. LINC:000003
 ARCHIVES = {
     'LINC': {
@@ -649,6 +655,71 @@ def apply_sample_names(df, names):
     return df.assign(Sample=[rename(*key) for key in zip(df['Archive'], df['Dataset'], df['Subject'], df['Sample'])])
 
 
+def identifier_key(label):
+    """Compares labels ignoring case and punctuation: CB1-SH2a (docs) is CB1SH2a (BIDS label)."""
+    return re.sub(r'[^0-9a-z]', '', label.lower())
+
+
+def parse_identifiers(markdown):
+    """{identifier_key(internal): published} from the docs page's table, whose internal identifier cells
+    can list several, e.g. "MN131 (DANDI)<br>CB1-SH2a (Wu Lab)"."""
+    lines = markdown.splitlines()
+    for start, line in enumerate(lines):
+        columns = [cell.strip().lower() for cell in line.strip().strip('|').split('|')]
+        if line.lstrip().startswith('|') and {'internal identifier', 'published identifier'} <= set(columns):
+            break
+    else:
+        return {}
+    internal_column = columns.index('internal identifier')
+    published_column = columns.index('published identifier')
+    identifiers = {}
+    # The table's rows, after its header and |---| lines
+    for line in lines[start + 2:]:
+        if not line.lstrip().startswith('|'):
+            break
+        row = [cell.strip() for cell in line.strip().strip('|').split('|')]
+        if len(row) <= max(internal_column, published_column):
+            continue
+        for internal in re.split(r'<br\s*/?>', row[internal_column]):
+            # e.g. "NPBB328 (Pilot data)" -> NPBB328
+            key = identifier_key(re.sub(r'\(.*?\)', '', internal))
+            if key:
+                identifiers[key] = row[published_column]
+    return identifiers
+
+
+def load_identifiers(url=IDENTIFIERS_URL):
+    """The identifier mapping, or {} with a warning if the docs page cannot be read."""
+    try:
+        response = retrying_session(1, 1).get(url, timeout=60)
+        response.raise_for_status()
+    except requests.RequestException as error:
+        warn(f'Could not read the identifier mapping from {url}: {error}')
+        return {}
+    identifiers = parse_identifiers(response.text)
+    if not identifiers:
+        warn(f'No identifier mapping in {url}')
+    return identifiers
+
+
+def identifier_note(internal, published):
+    if published.lower() == PUBLISHED_PENDING:
+        return f'Internal identifier {internal}: published identifier pending'
+    if published.lower() == PUBLISHED_NONE:
+        return f'Internal identifier {internal}: no published identifier (internal only)'
+    return f'Internal identifier {internal}: published as {published}'
+
+
+def apply_identifiers(df, identifiers):
+    """Note the published identifier of files whose subject is an internal identifier."""
+    records = df.to_dict('records')
+    for record in records:
+        published = identifiers.get(identifier_key(record['Subject']))
+        if published:
+            add_note(record, identifier_note(record['Subject'], published))
+    return pd.DataFrame(records, columns=df.columns)
+
+
 def summarize_unmapped(df, depth=UNMAPPED_FOLDER_DEPTH):
     """Folders with files of unknown modality or subject."""
     unknown = df[(df['Modality'] == UNKNOWN) | (df['Subject'] == UNKNOWN)]
@@ -690,5 +761,7 @@ if __name__ == "__main__":
         names.append(df_archive_names)
 
     df = apply_mappings(pd.concat(assets, ignore_index=True), load_mappings())
+    # After the mappings, which can give a file's subject
+    df = apply_identifiers(df, load_identifiers())
     df = apply_sample_names(df, load_sample_names())
     write_csvs(df, pd.concat(names, ignore_index=True))
