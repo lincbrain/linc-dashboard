@@ -20,6 +20,9 @@ modalities = {'oct': 'PS-OCT',
               'dwi': 'Diffusion MRI',
               'spim': 'Light-sheet microscopy',
               'photo': 'Blockface photo'}
+# Suffixes matched by a pattern instead: DF only in uppercase and not within a word, as in _DF.ome.zarr,
+# _DF_mask.ome.zarr or s01nDF.jp2, but not fODF, ODFs, .pdf or photographedfraction
+MODALITY_PATTERNS = {'df': re.compile(r'(?<![A-Z])DF(?![A-Za-z])')}
 
 # Not validated (as by the BIDS validator); raw data may be under rawdata/
 BIDS_UNVALIDATED_FOLDERS = ('derivatives', 'sourcedata', 'code')
@@ -442,8 +445,12 @@ def parse_stain(path):
 
 
 def parse_modality(path):
-    filename = path.split('/')[-1].lower()
-    return next((value for key, value in modalities.items() if key in filename), UNKNOWN)
+    filename = path.split('/')[-1]
+    for suffix, modality in modalities.items():
+        pattern = MODALITY_PATTERNS.get(suffix)
+        if pattern.search(filename) if pattern else suffix in filename.lower():
+            return modality
+    return UNKNOWN
 
 
 COMPRESSION_SUFFIXES = {'.gz', '.bz2', '.xz', '.zst'}
