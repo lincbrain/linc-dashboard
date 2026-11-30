@@ -25,6 +25,21 @@
   font-size: 0.75rem;
 }
 
+.identifiers {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.identifiers > span {
+  display: block;
+}
+
+.identifierLabel {
+  color: var(--ifm-color-emphasis-700);
+}
+
 .noteLink,
 .noteLink:hover {
   color: var(--dashboard-badge-text);

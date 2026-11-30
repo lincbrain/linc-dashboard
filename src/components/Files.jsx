@@ -111,7 +111,26 @@ const COLUMNS = [
     sortValue: datasetSortKey,
     render: (row) => <Link to={datasetUrl(row)}>{row.DatasetId}</Link>,
   },
-  { key: "Subject", label: "Subject" },
+  {
+    key: "Subject",
+    label: "Subject",
+    // Subjects in the identifier mapping
+    render: (row) => (
+      <>
+        {row.Subject}
+        {row["Published identifier"] && (
+          <span className={styles.identifiers}>
+            <span>
+              <span className={styles.identifierLabel}>Internal:</span> {row["Internal identifier"]}
+            </span>
+            <span>
+              <span className={styles.identifierLabel}>Published:</span> {row["Published identifier"]}
+            </span>
+          </span>
+        )}
+      </>
+    ),
+  },
   {
     key: "Sample",
     label: "Sample",
@@ -184,7 +203,10 @@ function prepareFiles(rows) {
           if (!file[key]) file[key] = NONE;
           if (split) file[`${key}List`] = file[key] === NONE ? [NONE] : file[key].split(split);
         }
-        file.searchText = [file.DatasetId, file.Subject, file.Modality, file.Path, file.Extension].join(" ").toLowerCase();
+        // Either identifier finds a subject in the identifier mapping
+        file.searchText = [file.DatasetId, file.Subject, file["Internal identifier"], file["Published identifier"], file.Modality, file.Path, file.Extension]
+          .join(" ")
+          .toLowerCase();
         return file;
       }),
     );

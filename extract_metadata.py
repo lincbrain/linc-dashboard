@@ -533,6 +533,9 @@ def extract_assets(archive, client, config, cache=None):
                 "Dataset": identifier,
                 "Version": VERSION,
                 "Subject": parse_subject(asset['path']),
+                # The subject's, from the identifier mapping
+                "Internal identifier": '',
+                "Published identifier": '',
                 "Sample": parse_sample(asset['path']),
                 "Stain": parse_stain(asset['path']),
                 "Modality": parse_modality(asset['path']),
@@ -661,18 +664,18 @@ def identifier_key(label):
 
 
 def parse_identifiers(markdown):
-    """{identifier_key(internal): published} from the docs page's table, whose internal identifier cells
-    can list several, e.g. "MN131 (DANDI)<br>CB1-SH2a (Wu Lab)"."""
+    """[(internal, published)] from the docs page's table, whose internal identifier cells can list
+    several, e.g. "MN131 (DANDI)<br>CB1-SH2a (Wu Lab)"."""
     lines = markdown.splitlines()
     for start, line in enumerate(lines):
         columns = [cell.strip().lower() for cell in line.strip().strip('|').split('|')]
         if line.lstrip().startswith('|') and {'internal identifier', 'published identifier'} <= set(columns):
             break
     else:
-        return {}
+        return []
     internal_column = columns.index('internal identifier')
     published_column = columns.index('published identifier')
-    identifiers = {}
+    identifiers = []
     # The table's rows, after its header and |---| lines
     for line in lines[start + 2:]:
         if not line.lstrip().startswith('|'):
@@ -682,20 +685,20 @@ def parse_identifiers(markdown):
             continue
         for internal in re.split(r'<br\s*/?>', row[internal_column]):
             # e.g. "NPBB328 (Pilot data)" -> NPBB328
-            key = identifier_key(re.sub(r'\(.*?\)', '', internal))
-            if key:
-                identifiers[key] = row[published_column]
+            internal = re.sub(r'\(.*?\)', '', internal).strip()
+            if identifier_key(internal) and row[published_column]:
+                identifiers.append((internal, row[published_column]))
     return identifiers
 
 
 def load_identifiers(url=IDENTIFIERS_URL):
-    """The identifier mapping, or {} with a warning if the docs page cannot be read."""
+    """The identifier mapping, or [] with a warning if the docs page cannot be read."""
     try:
         response = retrying_session(1, 1).get(url, timeout=60)
         response.raise_for_status()
     except requests.RequestException as error:
         warn(f'Could not read the identifier mapping from {url}: {error}')
-        return {}
+        return []
     identifiers = parse_identifiers(response.text)
     if not identifiers:
         warn(f'No identifier mapping in {url}')
@@ -712,12 +715,24 @@ def identifier_note(internal, published):
 
 
 def apply_identifiers(df, identifiers):
-    """Note the published identifier of files whose subject is an internal identifier."""
+    """Give the internal and published identifiers of subjects in the mapping, and note the published
+    identifier of files whose subject is an internal identifier."""
+    by_internal = {identifier_key(internal): published for internal, published in identifiers}
+    # e.g. Ha1 -> I80; pending and internal only are not identifiers
+    by_published = {}
+    for internal, published in identifiers:
+        if published.lower() not in (PUBLISHED_PENDING, PUBLISHED_NONE):
+            by_published.setdefault(identifier_key(published), internal)
     records = df.to_dict('records')
     for record in records:
-        published = identifiers.get(identifier_key(record['Subject']))
-        if published:
-            add_note(record, identifier_note(record['Subject'], published))
+        key = identifier_key(record['Subject'])
+        if key in by_internal:
+            record['Internal identifier'] = record['Subject']
+            record['Published identifier'] = by_internal[key]
+            add_note(record, identifier_note(record['Subject'], by_internal[key]))
+        elif key in by_published:
+            record['Internal identifier'] = by_published[key]
+            record['Published identifier'] = record['Subject']
     return pd.DataFrame(records, columns=df.columns)
 
 

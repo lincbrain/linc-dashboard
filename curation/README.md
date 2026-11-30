@@ -45,6 +45,11 @@ wins.
   punctuation (`CB1-SH2a` is `CB1SH2a`), after the mappings above. On the
   dashboard, these notes link to the identifier mapping.
 
+The `Internal identifier` and `Published identifier` columns of
+`lincbrain_assets.csv` give both identifiers of files whose subject is in the
+identifier mapping, whether by its internal identifier (`I80`) or its published
+one (`Ha1`). The dashboard shows them under the subject.
+
 The two derivatives notes are why derivatives cannot be validated as
 BIDS-Derivatives datasets. Source data is not validated as BIDS: it holds the
 data before conversion, in any format.
