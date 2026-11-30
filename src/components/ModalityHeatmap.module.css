@@ -52,8 +52,7 @@
 }
 
 .highlight {
-  color: var(--ifm-font-color-base);
-  font-weight: 600;
+  color: var(--ifm-color-primary);
 }
 
 .cellSlot {
