@@ -639,12 +639,13 @@ def apply_mappings(df, mappings):
     return pd.DataFrame(records, columns=df.columns)
 
 
-def load_sample_names(path=SAMPLES_CSV):
-    """{(archive, dataset, subject or '', label): name}"""
+def load_sample_names(path=SAMPLES_CSV, index=None):
+    """{(archive, dataset, subject or '', label): name}, the subject as shown (see identifier_index)."""
     rows = read_strings(path)
     if rows is None:
         return {}
-    return {(row['Archive'], row['Dataset'], row['Subject'], row['Sample']): row['Same as']
+    return {(row['Archive'], row['Dataset'], subject_of(row['Subject'], index or {}) if row['Subject'] else '',
+             row['Sample']): row['Same as']
             for row in rows.to_dict('records')}
 
 
@@ -664,8 +665,8 @@ def identifier_key(label):
 
 
 def parse_identifiers(markdown):
-    """[(internal, published)] from the docs page's table, whose internal identifier cells can list
-    several, e.g. "MN131 (DANDI)<br>CB1-SH2a (Wu Lab)"."""
+    """[([internal, ...], published)] from the docs page's table: a subject's row can list several internal
+    identifiers, e.g. "MN131 (DANDI)<br>CB1-SH2a (Wu Lab)"."""
     lines = markdown.splitlines()
     for start, line in enumerate(lines):
         columns = [cell.strip().lower() for cell in line.strip().strip('|').split('|')]
@@ -681,14 +682,34 @@ def parse_identifiers(markdown):
         if not line.lstrip().startswith('|'):
             break
         row = [cell.strip() for cell in line.strip().strip('|').split('|')]
-        if len(row) <= max(internal_column, published_column):
+        if len(row) <= max(internal_column, published_column) or not row[published_column]:
             continue
-        for internal in re.split(r'<br\s*/?>', row[internal_column]):
-            # e.g. "NPBB328 (Pilot data)" -> NPBB328
-            internal = re.sub(r'\(.*?\)', '', internal).strip()
-            if identifier_key(internal) and row[published_column]:
-                identifiers.append((internal, row[published_column]))
+        # e.g. "NPBB328 (Pilot data)" -> NPBB328
+        internals = [re.sub(r'\(.*?\)', '', internal).strip() for internal in re.split(r'<br\s*/?>', row[internal_column])]
+        internals = [internal for internal in internals if identifier_key(internal)]
+        if internals:
+            identifiers.append((internals, row[published_column]))
     return identifiers
+
+
+def identifier_index(identifiers):
+    """{identifier_key(label): (subject, internal, published)} for each identifier of the mapping's subjects. A
+    subject is shown by its published identifier, or else by its first internal one: I80 and Ha1 are Ha1, and
+    CB1-SH2a is MN131."""
+    index = {}
+    for internals, published in identifiers:
+        assigned = published.lower() not in (PUBLISHED_PENDING, PUBLISHED_NONE)
+        subject = published if assigned else internals[0]
+        for internal in internals:
+            index.setdefault(identifier_key(internal), (subject, internal, published))
+        if assigned:
+            index.setdefault(identifier_key(published), (subject, internals[0], published))
+    return index
+
+
+def subject_of(label, index):
+    """The subject a label is shown as, e.g. Ha1 for I80."""
+    return index.get(identifier_key(label), (label,))[0]
 
 
 def load_identifiers(url=IDENTIFIERS_URL):
@@ -714,25 +735,22 @@ def identifier_note(internal, published):
     return f'Internal identifier {internal}: published as {published}'
 
 
-def apply_identifiers(df, identifiers):
-    """Give the internal and published identifiers of subjects in the mapping, and note the published
-    identifier of files whose subject is an internal identifier."""
-    by_internal = {identifier_key(internal): published for internal, published in identifiers}
-    # e.g. Ha1 -> I80; pending and internal only are not identifiers
-    by_published = {}
-    for internal, published in identifiers:
-        if published.lower() not in (PUBLISHED_PENDING, PUBLISHED_NONE):
-            by_published.setdefault(identifier_key(published), internal)
+def apply_identifiers(df, index):
+    """Merge the identifiers of each subject in the mapping into one (see identifier_index), give both, and
+    note the published identifier of files named with an internal one."""
     records = df.to_dict('records')
     for record in records:
         key = identifier_key(record['Subject'])
-        if key in by_internal:
-            record['Internal identifier'] = record['Subject']
-            record['Published identifier'] = by_internal[key]
-            add_note(record, identifier_note(record['Subject'], by_internal[key]))
-        elif key in by_published:
-            record['Internal identifier'] = by_published[key]
-            record['Published identifier'] = record['Subject']
+        if key not in index:
+            continue
+        subject, internal, published = index[key]
+        if key != identifier_key(published):
+            # Named with an internal identifier, e.g. I80
+            internal = record['Subject']
+            add_note(record, identifier_note(internal, published))
+        record['Internal identifier'] = internal
+        record['Published identifier'] = published
+        record['Subject'] = subject
     return pd.DataFrame(records, columns=df.columns)
 
 
@@ -778,6 +796,7 @@ if __name__ == "__main__":
 
     df = apply_mappings(pd.concat(assets, ignore_index=True), load_mappings())
     # After the mappings, which can give a file's subject
-    df = apply_identifiers(df, load_identifiers())
-    df = apply_sample_names(df, load_sample_names())
+    index = identifier_index(load_identifiers())
+    df = apply_identifiers(df, index)
+    df = apply_sample_names(df, load_sample_names(index=index))
     write_csvs(df, pd.concat(names, ignore_index=True))
