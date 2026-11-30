@@ -41,6 +41,12 @@ SAMPLES_CSV = './curation/samples.csv'
 PEOPLE_CSV = './curation/people.csv'
 UNMAPPED_FOLDER_DEPTH = 3
 
+# Internal and published subject identifiers: the source of https://docs.lincbrain.org/data/identifiers/
+IDENTIFIERS_URL = 'https://raw.githubusercontent.com/lincbrain/linc-docs/main/docs/data/identifiers.md'
+# Published identifiers that are not identifiers
+PUBLISHED_PENDING = 'pending'
+PUBLISHED_NONE = 'internal only'
+
 # Keyed by dataset identifier prefix, e.g. LINC:000003
 ARCHIVES = {
     'LINC': {
@@ -541,6 +547,9 @@ def extract_assets(archive, client, config, cache=None):
                 "Dataset": identifier,
                 "Version": VERSION,
                 "Subject": parse_subject(asset['path']),
+                # The subject's, from the identifier mapping
+                "Internal identifier": '',
+                "Published identifier": '',
                 "Sample": parse_sample(asset['path']),
                 "Stain": parse_stain(asset['path']),
                 "Modality": parse_modality(asset['path']),
@@ -644,12 +653,13 @@ def apply_mappings(df, mappings):
     return pd.DataFrame(records, columns=df.columns)
 
 
-def load_sample_names(path=SAMPLES_CSV):
-    """{(archive, dataset, subject or '', label): name}"""
+def load_sample_names(path=SAMPLES_CSV, index=None):
+    """{(archive, dataset, subject or '', label): name}, the subject as shown (see identifier_index)."""
     rows = read_strings(path)
     if rows is None:
         return {}
-    return {(row['Archive'], row['Dataset'], row['Subject'], row['Sample']): row['Same as']
+    return {(row['Archive'], row['Dataset'], subject_of(row['Subject'], index or {}) if row['Subject'] else '',
+             row['Sample']): row['Same as']
             for row in rows.to_dict('records')}
 
 
@@ -663,8 +673,106 @@ def apply_sample_names(df, names):
     return df.assign(Sample=[rename(*key) for key in zip(df['Archive'], df['Dataset'], df['Subject'], df['Sample'])])
 
 
-def load_people(path=PEOPLE_CSV):
-    """Curated people, each with a role for the files a row matches."""
+def identifier_key(label):
+    """Compares labels ignoring case and punctuation: CB1-SH2a (docs) is CB1SH2a (BIDS label)."""
+    return re.sub(r'[^0-9a-z]', '', label.lower())
+
+
+def parse_identifiers(markdown):
+    """[([internal, ...], published)] from the docs page's table: a subject's row can list several internal
+    identifiers, e.g. "MN131 (DANDI)<br>CB1-SH2a (Wu Lab)"."""
+    lines = markdown.splitlines()
+    for start, line in enumerate(lines):
+        columns = [cell.strip().lower() for cell in line.strip().strip('|').split('|')]
+        if line.lstrip().startswith('|') and {'internal identifier', 'published identifier'} <= set(columns):
+            break
+    else:
+        return []
+    internal_column = columns.index('internal identifier')
+    published_column = columns.index('published identifier')
+    identifiers = []
+    # The table's rows, after its header and |---| lines
+    for line in lines[start + 2:]:
+        if not line.lstrip().startswith('|'):
+            break
+        row = [cell.strip() for cell in line.strip().strip('|').split('|')]
+        if len(row) <= max(internal_column, published_column) or not row[published_column]:
+            continue
+        # e.g. "NPBB328 (Pilot data)" -> NPBB328
+        internals = [re.sub(r'\(.*?\)', '', internal).strip() for internal in re.split(r'<br\s*/?>', row[internal_column])]
+        internals = [internal for internal in internals if identifier_key(internal)]
+        if internals:
+            identifiers.append((internals, row[published_column]))
+    return identifiers
+
+
+def identifier_index(identifiers):
+    """{identifier_key(label): (subject, internal, published)} for each identifier of the mapping's subjects. A
+    subject is shown by its published identifier, or else by its first internal one: I80 and Ha1 are Ha1, and
+    CB1-SH2a is MN131."""
+    index = {}
+    for internals, published in identifiers:
+        assigned = published.lower() not in (PUBLISHED_PENDING, PUBLISHED_NONE)
+        subject = published if assigned else internals[0]
+        for internal in internals:
+            index.setdefault(identifier_key(internal), (subject, internal, published))
+        if assigned:
+            index.setdefault(identifier_key(published), (subject, internals[0], published))
+    return index
+
+
+def subject_of(label, index):
+    """The subject a label is shown as, e.g. Ha1 for I80."""
+    return index.get(identifier_key(label), (label,))[0]
+
+
+def load_identifiers(url=IDENTIFIERS_URL):
+    """The identifier mapping, or [] with a warning if the docs page cannot be read."""
+    try:
+        response = retrying_session(1, 1).get(url, timeout=60)
+        response.raise_for_status()
+    except requests.RequestException as error:
+        warn(f'Could not read the identifier mapping from {url}: {error}')
+        return []
+    identifiers = parse_identifiers(response.text)
+    if not identifiers:
+        warn(f'No identifier mapping in {url}')
+    return identifiers
+
+
+def identifier_note(internal, published):
+    """None for internal only subjects, which have nothing to rename to."""
+    # The Files page links notes starting "Internal identifier " to the docs page (NOTE_LINKS in Files.jsx)
+    if published.lower() == PUBLISHED_PENDING:
+        return f'Internal identifier {internal}: published identifier pending'
+    if published.lower() == PUBLISHED_NONE:
+        return None
+    return f'Internal identifier {internal}: rename to {published}'
+
+
+def apply_identifiers(df, index):
+    """Merge the identifiers of each subject in the mapping into one (see identifier_index), give both, and
+    note the published identifier of files named with an internal one."""
+    records = df.to_dict('records')
+    for record in records:
+        key = identifier_key(record['Subject'])
+        if key not in index:
+            continue
+        subject, internal, published = index[key]
+        if key != identifier_key(published):
+            # Named with an internal identifier, e.g. I80
+            internal = record['Subject']
+            note = identifier_note(internal, published)
+            if note:
+                add_note(record, note)
+        record['Internal identifier'] = internal
+        record['Published identifier'] = published
+        record['Subject'] = subject
+    return pd.DataFrame(records, columns=df.columns)
+
+
+def load_people(path=PEOPLE_CSV, index=None):
+    """Curated people, each with a role for the files a row matches; subjects as shown (see identifier_index)."""
     rows = read_strings(path)
     if rows is None:
         return []
@@ -673,6 +781,9 @@ def load_people(path=PEOPLE_CSV):
     for number, row in enumerate(rows.to_dict('records')):
         row['_line'] = number + 2  # after the header
         row['Folder'] = row.get('Folder', '').strip('/')
+        # Either identifier, e.g. I80 or Ha1
+        if row.get('Subject'):
+            row['Subject'] = subject_of(row['Subject'], index or {})
         row['Person'] = row['Person'].strip()
         if row['Role'] not in ROLES:
             warn(f"{path}: unknown role {row['Role']!r} for {row['Person']} (not one of {', '.join(ROLES)})")
@@ -746,6 +857,9 @@ if __name__ == "__main__":
         names.append(df_archive_names)
 
     df = apply_mappings(pd.concat(assets, ignore_index=True), load_mappings())
-    df = apply_sample_names(df, load_sample_names())
-    df = apply_people(df, load_people())
+    # After the mappings, which can give a file's subject
+    index = identifier_index(load_identifiers())
+    df = apply_identifiers(df, index)
+    df = apply_sample_names(df, load_sample_names(index=index))
+    df = apply_people(df, load_people(index=index))
     write_csvs(df, pd.concat(names, ignore_index=True))

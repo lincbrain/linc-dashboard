@@ -3,17 +3,25 @@ import { useHistory } from "@docusaurus/router";
 import { useBaseUrlUtils } from "@docusaurus/useBaseUrl";
 import ChartCard from "./ChartCard";
 import { ModalityLegend, compareModalities, modalityColor } from "./modalities";
-import { compareLabels, countOf } from "./data";
-import { dayValue, monthEndValue, shortMonth, useElementWidth } from "./charts";
+import { compareLabels, countOf, internalIdOf } from "./data";
+import { dayValue, longMonth, monthEndValue, openingIndex, shortMonth, useElementWidth, useScrollLeft } from "./charts";
 import { keepInside } from "./popover";
 import { NOT_SUBJECTS, compareSubjects, filesLink } from "./overview";
+import { useInternalIdTip } from "./SubjectName";
 import styles from "./Charts.module.css";
+import subjectStyles from "./SubjectName.module.css";
 
-const LABEL_WIDTH = 170;
+// The subject labels stay put while the bars scroll
+const LABEL_WIDTH = 162;
+// Room before the first month and after the last
+const LEFT = 8;
 const RIGHT = 16;
 const AXIS_HEIGHT = 24;
 const ROW_HEIGHT = 12;
 const LANE_MIN_HEIGHT = 28;
+// A subject's datasets are all listed under it, two to a line
+const DATASETS_PER_LINE = 2;
+const DATASET_LINE_HEIGHT = 12;
 const LANE_GAP = 8;
 const MIN_WIDTH = 640;
 const MIN_BAR_WIDTH = 8;
@@ -24,9 +32,56 @@ function seriesOf(subject) {
   return (subject.match(/^[A-Za-z]+/)?.[0] ?? subject).toLowerCase();
 }
 
-// When each subject's data was produced (or uploaded), by modality
+function datasetLines(datasets) {
+  const lines = [];
+  for (let i = 0; i < datasets.length; i += DATASETS_PER_LINE) {
+    const last = i + DATASETS_PER_LINE >= datasets.length;
+    lines.push(datasets.slice(i, i + DATASETS_PER_LINE).join(", ") + (last ? "" : ","));
+  }
+  return lines;
+}
+
+// Below the baseline, as text-underline-offset puts the dotted underline in HTML
+const UNDERLINE_OFFSET = 3.5;
+
+// A lane's subject; one with a published identifier is underlined like SubjectName and shows its internal one on hover
+function LaneLabel({ subject, y }) {
+  const hasInternalId = Boolean(internalIdOf(subject));
+  const [tipProps, tip] = useInternalIdTip(subject);
+  const textRef = useRef(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    if (hasInternalId) setWidth(textRef.current.getComputedTextLength());
+  }, [hasInternalId, subject]);
+  return (
+    <>
+      <text ref={textRef} x="0" y={y} fontSize="12" fill="var(--ifm-font-color-base)" {...tipProps}>
+        {subject}
+      </text>
+      {tip}
+      {hasInternalId && width > 0 && (
+        <line
+          x1="0"
+          x2={width}
+          y1={y + UNDERLINE_OFFSET}
+          y2={y + UNDERLINE_OFFSET}
+          className={subjectStyles.svgUnderline}
+        />
+      )}
+    </>
+  );
+}
+
+function laneHeight(lane) {
+  const labelHeight = LANE_MIN_HEIGHT + Math.max(lane.datasetLines.length - 1, 0) * DATASET_LINE_HEIGHT;
+  return Math.max(lane.items.length * ROW_HEIGHT, labelHeight) + LANE_GAP;
+}
+
+// When each subject's data was produced (or uploaded), by modality. It opens at TIME_CHART_START, and
+// earlier months are a scroll away.
 export default memo(function SubjectTimeline({ files, basis, months, linkFilters = {} }) {
   const scrollRef = useRef(null);
+  // The bars' visible width
   const containerWidth = useElementWidth(scrollRef);
   const [active, setActive] = useState(null);
   const tooltipRef = useRef(null);
@@ -69,7 +124,7 @@ export default memo(function SubjectTimeline({ files, basis, months, linkFilters
         .sort((a, b) => compareModalities(a.modality, b.modality));
       const datasets = [...new Set(items.flatMap((item) => [...item.datasets]))].sort(compareLabels);
       const first = items.reduce((min, item) => (item.first < min ? item.first : min), items[0].first);
-      return { subject, series: seriesOf(subject), items, datasets, first };
+      return { subject, series: seriesOf(subject), items, datasetLines: datasetLines(datasets), first };
     });
     const seriesFirst = new Map();
     for (const { series, first } of lanes) {
@@ -93,31 +148,60 @@ export default memo(function SubjectTimeline({ files, basis, months, linkFilters
     history.push(withBaseUrl(filesLink(linkFilters, { Modality: [item.modality] }, { subject: item.subject })));
   }
 
+  const opening = openingIndex(months);
+  const tops = [];
+  let height = AXIS_HEIGHT;
+  for (const lane of lanes) {
+    tops.push(height);
+    height += laneHeight(lane);
+  }
+  const separator = (j) => tops[j] + laneHeight(lanes[j]) - LANE_GAP / 2;
+
+  // Rendered before the bars are measured, so that their width stays the same
+  let labels = null;
   let plot = null;
   // Outside the scrolling frame, which would clip it
   let tooltip = null;
+  let scrollTo = 0;
+  if (lanes.length > 0) {
+    labels = (
+      <svg width={LABEL_WIDTH} height={height} aria-hidden="true">
+        {lanes.map((lane, j) => (
+          <g key={lane.subject}>
+            <LaneLabel subject={lane.subject} y={tops[j] + 10} />
+            <text x="0" y={tops[j] + 23} fontSize="10" fill="var(--ifm-color-emphasis-600)">
+              {lane.datasetLines.map((line, i) => (
+                <tspan key={i} x="0" dy={i > 0 ? DATASET_LINE_HEIGHT : 0}>
+                  {line}
+                </tspan>
+              ))}
+            </text>
+            <line x1="0" x2={LABEL_WIDTH} y1={separator(j)} y2={separator(j)} stroke="var(--ifm-color-emphasis-200)" />
+          </g>
+        ))}
+      </svg>
+    );
+  }
   if (containerWidth > 0 && lanes.length > 0 && months.length > 0) {
-    const width = Math.max(MIN_WIDTH, containerWidth);
+    // The months from the opening one fill the visible width, and earlier ones extend to the left. With
+    // earlier months, the opening one starts right at the left edge, where earlier bars are cut off.
+    const visibleWidth = Math.max(MIN_WIDTH - LABEL_WIDTH, containerWidth) - (opening > 0 ? 0 : LEFT) - RIGHT;
     const start = dayValue(`${months[0]}-01`);
+    const openingStart = dayValue(`${months[opening]}-01`);
     const end = monthEndValue(months[months.length - 1]);
-    const x = (ms) => LABEL_WIDTH + ((ms - start) / (end - start)) * (width - LABEL_WIDTH - RIGHT);
-    const laneHeight = (lane) => Math.max(lane.items.length * ROW_HEIGHT, LANE_MIN_HEIGHT) + LANE_GAP;
-    const height = AXIS_HEIGHT + lanes.reduce((sum, lane) => sum + laneHeight(lane), 0);
-    const quarterly = months.length > 8;
+    const scale = visibleWidth / (end - openingStart);
+    // A whole number of pixels, which the browser scrolls to exactly, so that the opening month is right at the edge
+    scrollTo = opening > 0 ? Math.round(LEFT + (openingStart - start) * scale) : 0;
+    const x = (ms) => (opening > 0 ? scrollTo : LEFT) + (ms - openingStart) * scale;
+    // The measured width is rounded down, so a pixel more keeps the browser from stopping a pixel short of scrollTo
+    const width = x(end) + RIGHT + (opening > 0 ? 1 : 0);
+    const quarterly = months.length - opening > 8;
 
-    let laneTop = AXIS_HEIGHT;
     const positions = new Map();
-    const laneElements = lanes.map((lane) => {
-      const top = laneTop;
-      laneTop += laneHeight(lane);
+    const laneElements = lanes.map((lane, j) => {
+      const top = tops[j];
       return (
         <g key={lane.subject}>
-          <text x="0" y={top + 10} fontSize="12" fill="var(--ifm-font-color-base)">
-            {lane.subject}
-          </text>
-          <text x="0" y={top + 23} fontSize="10" fill="var(--ifm-color-emphasis-600)">
-            {lane.datasets.length > 2 ? `${lane.datasets.slice(0, 2).join(", ")} +${lane.datasets.length - 2}` : lane.datasets.join(", ")}
-          </text>
           {lane.items.map((item, k) => {
             const cy = top + k * ROW_HEIGHT + 6;
             const x1 = x(dayValue(item.first));
@@ -163,7 +247,7 @@ export default memo(function SubjectTimeline({ files, basis, months, linkFilters
               </g>
             );
           })}
-          <line x1="0" x2={width} y1={laneTop - LANE_GAP / 2} y2={laneTop - LANE_GAP / 2} stroke="var(--ifm-color-emphasis-200)" />
+          <line x1="0" x2={width} y1={separator(j)} y2={separator(j)} stroke="var(--ifm-color-emphasis-200)" />
         </g>
       );
     });
@@ -201,10 +285,11 @@ export default memo(function SubjectTimeline({ files, basis, months, linkFilters
     );
     if (active && positions.has(active)) {
       const { start, end, top, item } = positions.get(active);
+      // Within the chart, beside the labels and the bars' visible part
       const frame = scrollRef.current;
-      const visible = frame?.clientWidth ?? width;
-      const barStart = start - (frame?.scrollLeft ?? 0);
-      const barEnd = end - (frame?.scrollLeft ?? 0);
+      const visible = LABEL_WIDTH + (frame?.clientWidth ?? width);
+      const barStart = LABEL_WIDTH + start - (frame?.scrollLeft ?? 0);
+      const barEnd = LABEL_WIDTH + end - (frame?.scrollLeft ?? 0);
       // Beside the bar, and above it in the chart's lower half
       const onRight = barEnd < visible - 240;
       const below = top < height / 2;
@@ -221,6 +306,7 @@ export default memo(function SubjectTimeline({ files, basis, months, linkFilters
           <div className={styles.tooltipTitle}>
             {item.subject} · {item.modality}
           </div>
+          {internalIdOf(item.subject) && <div>Internal ID: {internalIdOf(item.subject)}</div>}
           <div>
             <strong>{item.first === item.last ? item.first : `${item.first} – ${item.last}`}</strong>
           </div>
@@ -235,6 +321,9 @@ export default memo(function SubjectTimeline({ files, basis, months, linkFilters
     }
   }
 
+  // Open at TIME_CHART_START, and go back there whenever its position changes
+  useScrollLeft(scrollRef, scrollTo);
+
   return (
     <ChartCard
       id="subject-timeline"
@@ -242,11 +331,19 @@ export default memo(function SubjectTimeline({ files, basis, months, linkFilters
       description={`When each subject's data was ${verb}, by modality. Select a bar to see its files.`}>
       {lanes.length > 0 && <ModalityLegend names={legendNames} className={styles.legend} />}
       <div className={styles.frame}>
-        <div className={styles.scroll} ref={scrollRef} onPointerLeave={() => setActive(null)}>
-          {lanes.length === 0 ? <div className={styles.empty}>No dated files with a subject match these filters.</div> : plot}
+        <div className={styles.pinned}>
+          {labels}
+          <div
+            className={styles.scroll}
+            ref={scrollRef}
+            onPointerLeave={() => setActive(null)}
+            onScroll={() => setActive(null)}>
+            {lanes.length === 0 ? <div className={styles.empty}>No dated files with a subject match these filters.</div> : plot}
+          </div>
         </div>
         {tooltip}
       </div>
+      {plot && opening > 0 && <p className={styles.note}>Scroll back to see data {verb} before {longMonth(months[opening])}.</p>}
     </ChartCard>
   );
 });

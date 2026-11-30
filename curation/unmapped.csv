@@ -48,8 +48,6 @@ DANDI,001412,rawdata/sub-mouse2025/strips_raw,312,3601.62,312,0,rawdata/sub-mous
 DANDI,001412,rawdata/sub-mouse2026/strips_raw,532,6453.27,532,0,rawdata/sub-mouse2026/strips_raw/sub-mouse2026_sample-slice001_chunk-0001_acq-camera-01.ome.zarr
 DANDI,001412,rawdata/sub-test-before-m2/strips_raw,2517,82149.27,2517,0,rawdata/sub-test-before-m2/strips_raw/sample-slice001/sub-test-before-m2_sample-slice001_chunk-0001_acq-camera-01.ome.zarr
 DANDI,001769,,2,0.0,2,0,.bidsignore
-DANDI,001769,derivatives/hipct_patch_I74_VOI-1_bm05,4,24.14,4,4,derivatives/hipct_patch_I74_VOI-1_bm05/hipct_input.ome.zarr
-DANDI,001769,derivatives/hipct_patch_I74_VOI-1_bm05_desc-t080otsugate,4,18.2,4,4,derivatives/hipct_patch_I74_VOI-1_bm05_desc-t080otsugate/hipct_input.ome.zarr
 DANDI,001769,derivatives/sub-Ha1/dwi,17,30.83,17,0,derivatives/sub-Ha1/dwi/sub-Ha1_sample-RightHemi_acq-HighRes+MultiShell_space-orig_desc-pial.surf.zv.not.a.zarr
 DANDI,001769,derivatives/sub-Hb1/dwi,12,23.27,12,0,derivatives/sub-Hb1/dwi/sub-Hb1_sample-LeftHemi_atlas-BGPathwaysMaffei2026_space-orig_label-SubcorcticalNuclei_dseg.precomputed.not.a.zarr
 DANDI,001769,derivatives/sub-Hb1_sample-lhicp1p1t9_desc-v2bestpctinv,4,3.03,4,0,derivatives/sub-Hb1_sample-lhicp1p1t9_desc-v2bestpctinv/sub-Hb1_sample-lhicp1p1t9_desc-input_micr.ome.zarr

@@ -1,0 +1,13 @@
+/* A published identifier whose internal one shows on hover */
+.hasInternalId {
+  text-decoration: underline dotted;
+  text-decoration-color: var(--ifm-color-emphasis-500);
+  text-underline-offset: 2px;
+}
+
+/* The same in an SVG, whose text cannot have an underline of another color: a line under the text */
+.svgUnderline {
+  stroke: var(--ifm-color-emphasis-500);
+  stroke-width: 1;
+  stroke-dasharray: 1 1;
+}

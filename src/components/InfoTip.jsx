@@ -4,6 +4,14 @@ import styles from "./InfoTip.module.css";
 
 const MARGIN = 8;
 
+// The nearest ancestor that clips what overflows it, e.g. a table that scrolls sideways
+function clippingAncestor(element) {
+  for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+    if (getComputedStyle(node).overflowX !== "visible") return node;
+  }
+  return null;
+}
+
 // An "i" button with a tooltip
 export default function InfoTip({ label, children }) {
   const [open, setOpen] = useState(false);
@@ -11,10 +19,13 @@ export default function InfoTip({ label, children }) {
   const tooltipRef = useRef(null);
   const id = useId();
 
-  // Keep the tooltip on screen
+  // Keep the tooltip on screen, and inside what would clip it, e.g. for a table's first columns
   useLayoutEffect(() => {
     if (open && tooltipRef.current) {
-      keepInside(tooltipRef.current, MARGIN, document.documentElement.clientWidth - MARGIN);
+      const clip = clippingAncestor(rootRef.current)?.getBoundingClientRect();
+      const left = Math.max(MARGIN, clip ? clip.left + MARGIN : 0);
+      const right = Math.min(document.documentElement.clientWidth - MARGIN, clip ? clip.right - MARGIN : Infinity);
+      keepInside(tooltipRef.current, left, right);
     }
   }, [open]);
 
