@@ -1,9 +1,10 @@
 Archive,Dataset,Folder,Subject,Sample,Modality,Stain,Role,Person
-DANDI,001412,,MF284,,Light-sheet microscopy,,Generation,Nate B
-DANDI,001412,,MF284,,Light-sheet microscopy,,Generation,Elizabeth H
-DANDI,001412,,MF284,,Light-sheet microscopy,,Analysis,James J
-DANDI,001412,,MF284,,Light-sheet microscopy,,Analysis,Yael B
-DANDI,001412,,MF284,,Light-sheet microscopy,,Analysis,Anastasia Y
-DANDI,001412,derivatives,MF284,,,,Analysis,James J
-DANDI,001412,derivatives,MF284,,,,Analysis,Yael B
-DANDI,001412,derivatives,MF284,,,,Analysis,Anastasia Y
+DANDI,001412,,MF284,,Light-sheet microscopy,,Generation,Nate
+DANDI,001412,,MF284,,Light-sheet microscopy,,Generation,Elizabeth
+DANDI,001412,,MF284,,Light-sheet microscopy,,Analysis,James
+DANDI,001412,,MF284,,Light-sheet microscopy,,Analysis,Yael
+DANDI,001412,,MF284,,Light-sheet microscopy,,Analysis,Anastasia
+DANDI,001412,derivatives,MF284,,,,Analysis,James
+DANDI,001412,derivatives,MF284,,,,Analysis,Yael
+DANDI,001412,derivatives,MF284,,,,Analysis,Anastasia
+DANDI,001412,,MF284,,PS-OCT,,Analysis,Guillem
