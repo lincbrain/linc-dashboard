@@ -41,6 +41,42 @@ function datasetLines(datasets) {
   return lines;
 }
 
+// Below the baseline, as text-underline-offset puts the dotted underline in HTML
+const UNDERLINE_OFFSET = 3.5;
+
+// A lane's subject; one with a published identifier is underlined like SubjectName and shows its internal one on hover
+function LaneLabel({ subject, y }) {
+  const title = internalIdTitle(subject);
+  const textRef = useRef(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    if (title) setWidth(textRef.current.getComputedTextLength());
+  }, [title, subject]);
+  return (
+    <>
+      <text
+        ref={textRef}
+        x="0"
+        y={y}
+        fontSize="12"
+        fill="var(--ifm-font-color-base)"
+        className={title ? subjectStyles.svgText : undefined}>
+        {title && <title>{title}</title>}
+        {subject}
+      </text>
+      {title && width > 0 && (
+        <line
+          x1="0"
+          x2={width}
+          y1={y + UNDERLINE_OFFSET}
+          y2={y + UNDERLINE_OFFSET}
+          className={subjectStyles.svgUnderline}
+        />
+      )}
+    </>
+  );
+}
+
 function laneHeight(lane) {
   const labelHeight = LANE_MIN_HEIGHT + Math.max(lane.datasetLines.length - 1, 0) * DATASET_LINE_HEIGHT;
   return Math.max(lane.items.length * ROW_HEIGHT, labelHeight) + LANE_GAP;
@@ -137,16 +173,7 @@ export default memo(function SubjectTimeline({ files, basis, months, linkFilters
       <svg width={LABEL_WIDTH} height={height} aria-hidden="true">
         {lanes.map((lane, j) => (
           <g key={lane.subject}>
-            <text
-              x="0"
-              y={tops[j] + 10}
-              fontSize="12"
-              fill="var(--ifm-font-color-base)"
-              className={internalIdOf(lane.subject) ? subjectStyles.hasInternalId : undefined}>
-              {/* Shown on hover, e.g. "Internal ID: I58" for Hb0 */}
-              {internalIdOf(lane.subject) && <title>{internalIdTitle(lane.subject)}</title>}
-              {lane.subject}
-            </text>
+            <LaneLabel subject={lane.subject} y={tops[j] + 10} />
             <text x="0" y={tops[j] + 23} fontSize="10" fill="var(--ifm-color-emphasis-600)">
               {lane.datasetLines.map((line, i) => (
                 <tspan key={i} x="0" dy={i > 0 ? DATASET_LINE_HEIGHT : 0}>

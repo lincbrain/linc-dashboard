@@ -5,3 +5,14 @@
   text-underline-offset: 2px;
   cursor: help;
 }
+
+/* The same in an SVG, whose text cannot have an underline of another color: the text, and a line under it */
+.svgText {
+  cursor: help;
+}
+
+.svgUnderline {
+  stroke: var(--ifm-color-emphasis-500);
+  stroke-width: 1;
+  stroke-dasharray: 1 1;
+}
