@@ -19,6 +19,8 @@ Dataset,Folder,Subject,Modality,Extension,Desc,Role,Person,Note
 ,,,Micro-CT,,,Data acquisition,Neha,
 ,derivatives/james,,,,,Data analysis,James,
 001411,,Ha1,PS-OCT,,,Data analysis,Anastasia,
+,,MF168,Light-sheet microscopy,,,Data acquisition,Nate,
+,,MF168,Light-sheet microscopy,,,Data acquisition,Elizabeth,
 ,,MF282,,,,Surgery,Suzanne,
 ,,MF282,Light-sheet microscopy,,,Staining,Zhuhao,
 ,,MF282,Light-sheet microscopy,,,Data acquisition,Emine,

@@ -25,5 +25,6 @@ DANDI,001769,rawdata/noahdata/sub-MF284_sample-slice001_chunk-0001_acq-camera-01
 LINC,000003,derivatives/sub-MF278/dwi,Diffusion MRI,,
 LINC,000005,derivatives/dwi,Diffusion MRI,,
 LINC,000005,derivatives/dwi-20251106,Diffusion MRI,,
+LINC,000054,,Light-sheet microscopy,,Needs renaming: add the _SPIM suffix
 LINC,000058,,Light-sheet microscopy,,
 LINC,000059,derivatives/template/dwi,Diffusion MRI,,
