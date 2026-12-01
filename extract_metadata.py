@@ -657,7 +657,8 @@ def apply_mappings(df, mappings):
         for mapping in mappings:
             if (mapping['Archive'], mapping['Dataset']) != (record['Archive'], record['Dataset']):
                 continue
-            if mapping['Folder'] and not record['Path'].startswith(mapping['Folder'] + '/'):
+            # A folder, or a single file
+            if mapping['Folder'] and record['Path'] != mapping['Folder'] and not record['Path'].startswith(mapping['Folder'] + '/'):
                 continue
             applied = not (mapping['Modality'] or mapping['Subject'])
             for field in ('Modality', 'Subject'):
@@ -827,8 +828,8 @@ def apply_people(df, people):
     suffixes = descriptions = None
     for row in people:
         match = pd.Series(True, index=df.index)
-        if row['Folder']:
-            match &= df['Path'].str.startswith(row['Folder'] + '/')
+        if row['Folder']:  # a folder, or a single file
+            match &= (df['Path'] == row['Folder']) | df['Path'].str.startswith(row['Folder'] + '/')
         for field in PEOPLE_MATCH_FIELDS:
             if row.get(field):
                 match &= df[field] == row[field]

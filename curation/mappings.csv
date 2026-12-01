@@ -10,6 +10,7 @@ DANDI,001372,derivatives/template/dwi,Diffusion MRI,,
 DANDI,001412,derivatives/sub-MF282,Light-sheet microscopy,,
 DANDI,001412,derivatives/sub-MF283,Light-sheet microscopy,,
 DANDI,001412,derivatives/sub-MF284,Light-sheet microscopy,,
+DANDI,001412,derivatives/sub-MF284/strips_raw,Light-sheet microscopy,,Duplicate of the same file in rawdata/sub-MF284/strips_raw/: remove
 DANDI,001412,derivatives/sub-MN131,Light-sheet microscopy,,
 DANDI,001412,rawdata/sub-MF282/micr,Light-sheet microscopy,,
 DANDI,001412,rawdata/sub-MF283/micr,Light-sheet microscopy,,Needs renaming: add the _SPIM suffix
@@ -20,6 +21,7 @@ DANDI,001769,derivatives/hipct_patch_I74_VOI-1_bm05,HiP-CT,I74,Needs renaming: a
 DANDI,001769,derivatives/hipct_patch_I74_VOI-1_bm05_desc-t080otsugate,HiP-CT,I74,Needs renaming: add sub-Hb1 and the _XPCT suffix
 DANDI,001769,derivatives/sub-Ha1/dwi,Diffusion MRI,,
 DANDI,001769,derivatives/sub-Hb1/dwi,Diffusion MRI,,
+DANDI,001769,rawdata/noahdata/sub-MF284_sample-slice001_chunk-0001_acq-camera-01.ome.zarr,,,Empty copy of a DANDI:001412 file: remove
 LINC,000003,derivatives/sub-MF278/dwi,Diffusion MRI,,
 LINC,000005,derivatives/dwi,Diffusion MRI,,
 LINC,000005,derivatives/dwi-20251106,Diffusion MRI,,

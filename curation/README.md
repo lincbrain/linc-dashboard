@@ -14,7 +14,7 @@ One row per folder:
 | --- | --- |
 | `Archive` | `LINC` (lincbrain.org) or `DANDI` (dandiarchive.org) |
 | `Dataset` | Dataset identifier, e.g. `001412` |
-| `Folder` | Folder within the dataset; the mapping applies to every file under it. Empty for the whole dataset. |
+| `Folder` | Folder within the dataset; the mapping applies to every file under it. It can also be a single file. Empty for the whole dataset. |
 | `Modality` | Modality for the folder's files of unknown modality, e.g. `Light-sheet microscopy` (see `modalities` in `extract_metadata.py`). Optional. |
 | `Subject` | Subject for the folder's files of unknown subject, by either of its identifiers (e.g. `I74` or `Hb1`). Optional. |
 | `Note` | Shown on the dashboard for the files the mapping changes, e.g. `Needs renaming: add the _SPIM suffix`. Optional. A mapping with a note but no modality or subject adds the note to all of the folder's files. |
@@ -75,7 +75,7 @@ role:
 
 | Column | Meaning |
 | --- | --- |
-| `Folder` | Only the files under this folder, in any dataset, e.g. `derivatives/james`. Optional. |
+| `Folder` | Only the files under this folder (or this file), in any dataset, e.g. `derivatives/james`. Optional. |
 | `Subject` | Only the files of this subject, by either of its identifiers (e.g. `I80` or `Ha1`). Optional. |
 | `Modality` | Only the files of this modality, e.g. `PS-OCT`. Optional. |
 | `Extension` | Only the files with this extension, as on the dashboard, e.g. `trk`; compressed files have their own, e.g. `trk.gz`. Optional. |
