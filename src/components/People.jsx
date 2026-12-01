@@ -48,7 +48,7 @@ export function PeopleFilters({ show, filters, personSizes, roleSizes, onChange 
   );
 }
 
-// A file's or dataset's people, by role, with their notes, e.g. "Nate (Blockface imaging)"
+// A file's or dataset's people, by role, with their notes, e.g. "Nate (blockface imaging)"
 export function PeopleList({ people, notes = {} }) {
   const roles = ROLES.filter((role) => people[role]?.length);
   if (roles.length === 0) return <Missing />;

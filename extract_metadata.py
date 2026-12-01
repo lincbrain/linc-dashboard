@@ -94,7 +94,7 @@ NOTE_SEPARATOR = '; '
 ROLES = ('Surgery', 'Staining', 'Data acquisition', 'Annotation', 'Data analysis')
 # Columns of curation/people.csv that, when not empty, narrow the files a row applies to
 PEOPLE_MATCH_FIELDS = ('Archive', 'Dataset', 'Subject', 'Sample', 'Modality', 'Stain', 'Extension')
-# Column of the assets CSV with the people's notes, e.g. "Data acquisition: Nate: Blockface imaging"
+# Column of the assets CSV with the people's notes, e.g. "Data acquisition: Nate: blockface imaging"
 PEOPLE_NOTES = 'People notes'
 # The section of curation/people.csv for rows without a modality, by their extension or suffix
 PEOPLE_SECTIONS = {'trk': 'Diffusion MRI', 'trk.gz': 'Diffusion MRI'}

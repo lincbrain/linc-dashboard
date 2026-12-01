@@ -33,7 +33,7 @@ export const ROLES = ["Surgery", "Staining", "Data acquisition", "Annotation", "
 export const PEOPLE_DESCRIPTION =
   "The people who did the surgeries (e.g. injections), stained the tissue, acquired the data, annotated it and analyzed it.";
 
-// Column of the assets CSV with the people's notes, e.g. "Data acquisition: Nate: Blockface imaging; ..."
+// Column of the assets CSV with the people's notes, e.g. "Data acquisition: Nate: blockface imaging; ..."
 const PEOPLE_NOTES = "People notes";
 
 // A missing value that can be chosen, e.g. the Person filter's "No one listed"
@@ -55,7 +55,7 @@ export function peopleByRole(row) {
   return people;
 }
 
-// e.g. { "Data acquisition": { Nate: "Blockface imaging" } }
+// e.g. { "Data acquisition": { Nate: "blockface imaging" } }
 export function peopleNotes(row) {
   if (!row[PEOPLE_NOTES]) return NO_NOTES;
   const notes = {};

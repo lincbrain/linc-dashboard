@@ -82,7 +82,7 @@ role:
 | `Desc` | Only the files with this BIDS `desc-` label, e.g. `gt` for `sub-PH1_stain-NEFH_seg-GM_desc-gt_SPIM.nii.gz`. Optional. |
 | `Role` | `Surgery`, `Staining`, `Data acquisition`, `Annotation` or `Data analysis` |
 | `Person` | The person's name, as it should appear on the dashboard |
-| `Note` | Shown after the person's name on the dashboard, e.g. `Blockface imaging` for `Nate (Blockface imaging)`. Cannot contain `;`. Optional. |
+| `Note` | Shown after the person's name on the dashboard, e.g. `blockface imaging` for `Nate (blockface imaging)`. Cannot contain `;`. Optional. |
 
 A row applies to the files that match all of its non-empty columns, in every
 dataset, including datasets added later. For example,
@@ -106,7 +106,7 @@ rows. Spell each name the same way in every row: the dashboard filters by the
 exact name. `extract_metadata.py` warns about rows with an unknown role or
 modality, and rows that match no files. It writes a column for each role to
 `lincbrain_assets.csv`, with the people separated by `; `, and a `People notes`
-column with their notes (e.g. `Data acquisition: Nate: Blockface imaging`). In
+column with their notes (e.g. `Data acquisition: Nate: blockface imaging`). In
 the Datasets table, a note shows only when it is the same for all of the
 person's files in that role.
 
