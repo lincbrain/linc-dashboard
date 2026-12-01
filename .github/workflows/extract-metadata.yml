@@ -3,7 +3,14 @@ name: Extract metadata and commit CSVs
 on:
   schedule:
     - cron: "0 2 * * *"
+  push:
+    branches:
+      - main
   workflow_dispatch:
+
+concurrency:
+  group: extract-metadata
+  cancel-in-progress: false
 
 jobs:
   extract:
@@ -15,6 +22,8 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v7
+      with:
+        ref: ${{ github.ref }}
 
     - name: Set up Python
       uses: actions/setup-python@v7
@@ -41,5 +50,6 @@ jobs:
           echo "No CSV changes to commit."
         else
           git commit -m "Update metadata CSVs"
+          git pull --rebase
           git push
         fi
