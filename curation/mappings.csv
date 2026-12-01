@@ -7,9 +7,15 @@ DANDI,001372,derivatives/sub-M2/dwi,Diffusion MRI,,
 DANDI,001372,derivatives/sub-M3/dwi,Diffusion MRI,,
 DANDI,001372,derivatives/sub-M4/dwi,Diffusion MRI,,
 DANDI,001372,derivatives/template/dwi,Diffusion MRI,,
+DANDI,001412,derivatives/sub-MF282,Light-sheet microscopy,,
+DANDI,001412,derivatives/sub-MF283,Light-sheet microscopy,,
+DANDI,001412,derivatives/sub-MF284,Light-sheet microscopy,,
+DANDI,001412,derivatives/sub-MN131,Light-sheet microscopy,,
+DANDI,001412,rawdata/sub-MF282/micr,Light-sheet microscopy,,
 DANDI,001412,rawdata/sub-MF283/micr,Light-sheet microscopy,,Needs renaming: add the _SPIM suffix
 DANDI,001412,rawdata/sub-MF283/strips_raw,Light-sheet microscopy,,Needs renaming: add the _SPIM suffix
 DANDI,001412,rawdata/sub-MF284/strips_raw,Light-sheet microscopy,,Needs renaming: add the _SPIM suffix
+DANDI,001412,rawdata/sub-MN131/micr,Light-sheet microscopy,,
 DANDI,001769,derivatives/hipct_patch_I74_VOI-1_bm05,HiP-CT,I74,Needs renaming: add sub-Hb1 and the _XPCT suffix
 DANDI,001769,derivatives/hipct_patch_I74_VOI-1_bm05_desc-t080otsugate,HiP-CT,I74,Needs renaming: add sub-Hb1 and the _XPCT suffix
 DANDI,001769,derivatives/sub-Ha1/dwi,Diffusion MRI,,
@@ -17,4 +23,5 @@ DANDI,001769,derivatives/sub-Hb1/dwi,Diffusion MRI,,
 LINC,000003,derivatives/sub-MF278/dwi,Diffusion MRI,,
 LINC,000005,derivatives/dwi,Diffusion MRI,,
 LINC,000005,derivatives/dwi-20251106,Diffusion MRI,,
+LINC,000058,,Light-sheet microscopy,,
 LINC,000059,derivatives/template/dwi,Diffusion MRI,,
