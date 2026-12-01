@@ -3,7 +3,16 @@ name: Extract metadata and commit CSVs
 on:
   schedule:
     - cron: "0 2 * * *"
+  # Merged pull requests, e.g. edits to curation/. The CSV commit below does not trigger `push`
+  push:
+    branches:
+      - main
   workflow_dispatch:
+
+# One run at a time, so that runs do not push over each other
+concurrency:
+  group: extract-metadata
+  cancel-in-progress: false
 
 jobs:
   extract:
@@ -15,6 +24,10 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v7
+      with:
+        # The branch's latest commit rather than the one that triggered the run, which can be behind a
+        # queued run's previous CSV commit
+        ref: ${{ github.ref }}
 
     - name: Set up Python
       uses: actions/setup-python@v7
@@ -41,5 +54,7 @@ jobs:
           echo "No CSV changes to commit."
         else
           git commit -m "Update metadata CSVs"
+          # Commits merged during the extraction
+          git pull --rebase
           git push
         fi
