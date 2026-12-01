@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import clsx from "clsx";
 import styles from "./Filters.module.css";
 
@@ -6,12 +6,20 @@ import styles from "./Filters.module.css";
 export default function FilterPanel({ count, onClear, className, children }) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const toggleRef = useRef(null);
+
+  // "Clear filters" goes away, so keep the focus nearby
+  function clear() {
+    onClear();
+    toggleRef.current.focus();
+  }
 
   return (
     <div className={styles.panel}>
       <div className={styles.panelBar}>
         <button
           type="button"
+          ref={toggleRef}
           className={styles.toggle}
           aria-expanded={open}
           aria-controls={id}
@@ -40,7 +48,7 @@ export default function FilterPanel({ count, onClear, className, children }) {
           </svg>
         </button>
         {count > 0 && (
-          <button type="button" className={styles.clear} onClick={onClear}>
+          <button type="button" className={styles.clear} onClick={clear}>
             Clear filters
           </button>
         )}
