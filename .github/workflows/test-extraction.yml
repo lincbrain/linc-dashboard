@@ -1,0 +1,24 @@
+name: Test extraction
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  test-extraction:
+    name: Test extraction
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: 3.11
+          cache: pip
+          cache-dependency-path: requirements-test.txt
+      - name: Install dependencies
+        # Exact versions, checked against their checksums
+        run: pip install --require-hashes -r requirements-test.txt
+      - name: Run the tests
+        run: pytest tests
