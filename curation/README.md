@@ -3,7 +3,8 @@
 `extract_metadata.py` works out each file's modality, subject and tissue
 sample from its name (BIDS entities and suffixes). When a name does not give
 the modality or subject, they are "Unknown". These files map such files to
-curated values, and merge samples whose label is spelled several ways.
+curated values, merge samples whose label is spelled several ways, and list
+the people who worked on the files, which file names do not give.
 
 ## `mappings.csv` (edited by hand)
 
@@ -13,7 +14,7 @@ One row per folder:
 | --- | --- |
 | `Archive` | `LINC` (lincbrain.org) or `DANDI` (dandiarchive.org) |
 | `Dataset` | Dataset identifier, e.g. `001412` |
-| `Folder` | Folder within the dataset; the mapping applies to every file under it. Empty for the whole dataset. |
+| `Folder` | Folder within the dataset; the mapping applies to every file under it. It can also be a single file. Empty for the whole dataset. |
 | `Modality` | Modality for the folder's files of unknown modality, e.g. `Light-sheet microscopy` (see `modalities` in `extract_metadata.py`). Optional. |
 | `Subject` | Subject for the folder's files of unknown subject, by either of its identifiers (e.g. `I74` or `Hb1`). Optional. |
 | `Note` | Shown on the dashboard for the files the mapping changes, e.g. `Needs renaming: add the _SPIM suffix`. Optional. A mapping with a note but no modality or subject adds the note to all of the folder's files. |
@@ -64,6 +65,63 @@ Labels are only unique within a subject. One row per label to rename:
 For example, `sub-Hb1_sample-lefthemi_...` and `sub-Hb1_sample-LeftHemi_...`
 are the same sample, so `lefthemi` is listed with `Same as` `LeftHemi`, and the
 dashboard counts and filters them as one.
+
+## `people.csv` (edited by hand)
+
+Who did the surgeries (e.g. injections), stained the tissue, acquired the
+data, annotated it and analyzed it. The dashboard can be filtered by person
+and role, and lists each file's and dataset's people. One row per person and
+role:
+
+| Column | Meaning |
+| --- | --- |
+| `Dataset` | Only the files of this dataset, e.g. `001411`. Empty for every dataset. |
+| `Folder` | Only the files under this folder (or this file), e.g. `derivatives/james`. Optional. |
+| `Subject` | Only the files of this subject, by either of its identifiers (e.g. `I80` or `Ha1`). Optional. |
+| `Modality` | Only the files of this modality, e.g. `PS-OCT`. Optional. |
+| `Extension` | Only the files with this extension, as on the dashboard, e.g. `trk`; compressed files have their own, e.g. `trk.gz`. Optional. |
+| `Desc` | Only the files with this BIDS `desc-` label, e.g. `gt` for `sub-PH1_stain-NEFH_seg-GM_desc-gt_SPIM.nii.gz`. Optional. |
+| `Role` | `Surgery`, `Staining`, `Data acquisition`, `Annotation` or `Data analysis` |
+| `Person` | The person's name, as it should appear on the dashboard |
+| `Note` | Shown after the person's name on the dashboard, e.g. `blockface imaging` for `Nate (blockface imaging)`. Cannot contain `;`. Optional. |
+
+A row applies to the files that match all of its non-empty columns, in every
+dataset unless it names one, including datasets added later. For example,
+`,,MF282,Light-sheet microscopy,,,Data acquisition,Jane Doe,` lists Jane Doe for
+the acquisition of MF282's light-sheet files, `,,,HiP-CT,,,Data acquisition,Jane Doe,`
+for the acquisition of all HiP-CT files, and `,,,,trk,,Data analysis,Jane Doe,`
+for the analysis of all `.trk` tractograms.
+
+To limit rows further, add any of these columns:
+
+| Column | Meaning |
+| --- | --- |
+| `Archive` | `LINC` (lincbrain.org) or `DANDI` (dandiarchive.org) |
+| `Sample` | Sample, as shown on the dashboard (after `samples.csv`), e.g. `slice079` |
+| `Stain` | BIDS `stain-` label, e.g. `LY` |
+| `Suffix` | BIDS suffix at the end of the file name, before the extension, e.g. `DF` for `sub-MR243_stain-LY_DF.ome.zarr` |
+
+Rows add up: a file lists everyone whose rows match it, in the order of the
+rows. Spell each name the same way in every row: the dashboard filters by the
+exact name. `extract_metadata.py` warns about rows with an unknown role or
+modality, and rows that match no files. It writes a column for each role to
+`lincbrain_assets.csv`, with the people separated by `; `, and a `People notes`
+column with their notes (e.g. `Data acquisition: Nate: blockface imaging`). In
+the Datasets table, a note shows only when it is the same for all of the
+person's files in that role.
+
+The rows are ordered by subject (rows for every subject first), then modality,
+then role. A row without a modality goes with the modality of its files'
+extension (`.trk` tractograms with `Diffusion MRI`), or else with its
+subject's main modality; rows with neither, e.g. for a folder, come last. After editing the file, put it back in order with:
+
+```bash
+python extract_metadata.py --sort-people
+```
+
+It keeps the order of the names within each group, which is the order the
+dashboard lists them in. Each run of `extract_metadata.py` warns if the file
+is out of order.
 
 ## `unmapped.csv` (generated)
 

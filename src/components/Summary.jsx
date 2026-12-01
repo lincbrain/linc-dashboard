@@ -93,7 +93,7 @@ function Dashboard({ rows }) {
         <ChartCard
           id="subjects-by-modality"
           title="Subjects by modality"
-          description="Subjects with data for each modality. Select a cell to browse its files.">
+          description="Select a cell to browse its files.">
           <ModalityHeatmap subjectsByModality={subjects} linkFilters={deferred} />
         </ChartCard>
         <SubjectTimeline files={filtered} basis={basis} months={months} linkFilters={deferred} />

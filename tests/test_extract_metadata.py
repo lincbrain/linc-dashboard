@@ -1,0 +1,342 @@
+"""Tests of extract_metadata.py: curation/people.csv, mappings and modalities. Run with: pytest"""
+import csv
+import io
+import random
+import sys
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import extract_metadata as em  # noqa: E402
+
+ROLE_COLUMNS = list(em.ROLES)
+
+
+def files(*rows):
+    """A file list like the extraction's, from (archive, dataset, path, subject, sample, modality, stain) tuples."""
+    records = []
+    for archive, dataset, path, subject, sample, modality, stain in rows:
+        records.append({'Archive': archive, 'Dataset': dataset, 'Path': path, 'Subject': subject,
+                        'Internal identifier': '', 'Published identifier': '', 'Sample': sample,
+                        'Stain': stain, 'Modality': modality, 'Size (bytes)': '1',
+                        'Extension': em.parse_extension(path), 'Note': ''})
+    return pd.DataFrame(records)
+
+
+FILES = files(
+    ('DANDI', '001412', 'rawdata/sub-MF282/micr/sub-MF282_sample-s1_stain-LY_SPIM.ome.zarr', 'MF282', 's1',
+     'Light-sheet microscopy', 'LY'),
+    ('DANDI', '001412', 'rawdata/sub-MF282/micr/sub-MF282_sample-s2_SPIM.ome.zarr', 'MF282', 's2',
+     'Light-sheet microscopy', ''),
+    ('DANDI', '001412', 'derivatives/sub-MF282/stitched/x.ome.zarr', 'MF282', '', 'Unknown', ''),
+    ('DANDI', '001412', 'rawdata/sub-MF282/oct/sub-MF282_OCT.nii.gz', 'MF282', '', 'PS-OCT', ''),
+    ('DANDI', '001372', 'derivatives/sub-MF282/dwi/sub-MF282_dwi.nii.gz', 'MF282', '', 'Diffusion MRI', ''),
+    ('LINC', '000005', 'derivatives/dwi/sub-I58/tracts.trk', 'Hb0', '', 'Unknown', ''),
+    ('LINC', '000005', 'derivatives/dwi/sub-I58/tracts.trk.gz', 'Hb0', '', 'Unknown', ''),
+    ('LINC', '000049', 'derivatives/uCT/sub-I74/sub-I74_chunk-1_uCT.tif', 'Hb1', '', 'Micro-CT', ''),
+    ('LINC', '000003', 'derivatives/pipeline/sub-MR256/a.nii.gz', 'MR256', '', 'Unknown', ''),
+    ('LINC', '000003', 'derivatives/pipeline2/sub-MR256/b.nii.gz', 'MR256', '', 'Unknown', ''),
+    ('DANDI', '002048', 'derivatives/micr/sub-PH1/sub-PH1_stain-NEFH_seg-GM_desc-gt_SPIM.nii.gz', 'PH1', '', 'Light-sheet microscopy', 'NEFH'),
+    ('DANDI', '002048', 'derivatives/micr/sub-PH1/sub-PH1_stain-NEFH_seg-GM_desc-raw_SPIM.nii.gz', 'PH1', '', 'Light-sheet microscopy', 'NEFH'),
+)
+
+
+def write(tmp_path, text, name='people.csv'):
+    path = tmp_path / name
+    path.write_text(text)
+    return str(path)
+
+
+def people(tmp_path, text, index=None, df=FILES):
+    return em.apply_people(df, em.load_people(write(tmp_path, text), index=index))
+
+
+# -- matching ----------------------------------------------------------------------------------------------------
+
+def test_every_role_gets_a_column_even_without_rows(tmp_path):
+    out = people(tmp_path, 'Subject,Modality,Extension,Role,Person,Note\n')
+    assert ROLE_COLUMNS == ['Surgery', 'Staining', 'Data acquisition', 'Annotation', 'Data analysis']
+    assert all(column in out for column in ROLE_COLUMNS + ['People notes'])
+    assert (out[ROLE_COLUMNS] == '').all().all()
+    assert list(out.columns[:len(FILES.columns)]) == list(FILES.columns)  # existing columns untouched
+
+
+def test_missing_people_csv_gives_empty_columns(tmp_path):
+    out = em.apply_people(FILES, em.load_people(str(tmp_path / 'absent.csv')))
+    assert (out[ROLE_COLUMNS] == '').all().all()
+
+
+@pytest.mark.parametrize('header,value,expected_rows', [
+    ('Subject', 'MF282', [0, 1, 2, 3, 4]),
+    ('Modality', 'Light-sheet microscopy', [0, 1, 10, 11]),
+    ('Extension', 'trk', [5]),
+    ('Extension', 'trk.gz', [6]),
+    ('Archive', 'LINC', [5, 6, 7, 8, 9]),
+    ('Subject', 'PH1', [10, 11]),
+    ('Dataset', '001372', [4]),
+    ('Folder', 'derivatives/pipeline', [8]),  # not pipeline2: a folder is a whole path segment
+    ('Sample', 's2', [1]),
+    ('Stain', 'LY', [0]),
+    ('Suffix', 'uCT', [7]),
+    ('Desc', 'gt', [10]),
+    ('Desc', 'raw', [11]),
+])
+def test_each_column_narrows_the_files(tmp_path, header, value, expected_rows):
+    out = people(tmp_path, f'{header},Role,Person\n{value},Data analysis,A\n')
+    assert list(out.index[out['Data analysis'] == 'A']) == expected_rows
+
+
+def test_columns_combine_with_and(tmp_path):
+    out = people(tmp_path, 'Subject,Modality,Role,Person\nMF282,Light-sheet microscopy,Staining,Z\n')
+    assert list(out.index[out.Staining == 'Z']) == [0, 1]
+
+
+def test_archive_and_dataset_combine_with_folder(tmp_path):
+    out = people(tmp_path, 'Archive,Dataset,Folder,Role,Person\nDANDI,001412,derivatives,Data analysis,A\n')
+    assert list(out.index[out['Data analysis'] == 'A']) == [2]
+
+
+def test_a_row_with_no_match_columns_covers_every_file(tmp_path):
+    out = people(tmp_path, 'Role,Person\nSurgery,S\n')
+    assert (out.Surgery == 'S').all()
+
+
+def test_rows_add_up_in_row_order_without_duplicates(tmp_path):
+    out = people(tmp_path, 'Subject,Modality,Role,Person\n'
+                           'MF282,Light-sheet microscopy,Data analysis,James\n'
+                           ',Light-sheet microscopy,Data analysis,Yael\n'
+                           'MF282,,Data analysis,James\n'  # James again: listed once
+                           'MF282,Light-sheet microscopy,Data analysis,Anastasia\n')
+    assert out.loc[0, 'Data analysis'] == 'James; Yael; Anastasia'
+    assert out.loc[2, 'Data analysis'] == 'James'  # MF282, not light-sheet
+
+
+def test_roles_go_to_their_own_columns(tmp_path):
+    out = people(tmp_path, 'Subject,Role,Person\nMF282,Surgery,S\nMF282,Data acquisition,E\n')
+    assert out.loc[0, 'Surgery'] == 'S' and out.loc[0, 'Data acquisition'] == 'E'
+    assert out.loc[0, 'Staining'] == '' and out.loc[5, 'Surgery'] == ''
+
+
+def test_subject_by_either_identifier(tmp_path):
+    df = files(('DANDI', '001278', 'rawdata/sub-I80/a.zarr', 'Ha1', '', 'HiP-CT', ''),
+               ('DANDI', '001278', 'rawdata/sub-Hb1/b.zarr', 'Hb1', '', 'HiP-CT', ''))
+    index = em.identifier_index([(['I80'], 'Ha1'), (['I74'], 'Hb1')])
+    out = people(tmp_path, 'Subject,Role,Person\nI80,Data acquisition,A\nHb1,Data acquisition,B\n', index, df)
+    assert list(out['Data acquisition']) == ['A', 'B']
+
+
+def test_names_are_trimmed_and_empty_names_skipped(tmp_path):
+    out = people(tmp_path, 'Subject,Role,Person\nMF282,Surgery,  Suzanne  \nMF282,Surgery,\n')
+    assert out.loc[0, 'Surgery'] == 'Suzanne'
+
+
+def test_notes_do_not_change_who_is_listed(tmp_path):
+    with_note = people(tmp_path, 'Subject,Role,Person,Note\nMF282,Surgery,S,Some note\n')
+    without = people(tmp_path, 'Subject,Role,Person\nMF282,Surgery,S\n')
+    assert with_note[ROLE_COLUMNS].equals(without[ROLE_COLUMNS])
+    assert (without['People notes'] == '').all()
+
+
+def test_notes_column(tmp_path):
+    out = people(tmp_path, 'Subject,Modality,Role,Person,Note\n'
+                           'MF282,Light-sheet microscopy,Data analysis,James,\n'
+                           'MF282,Light-sheet microscopy,Data acquisition,Nate, Blockface imaging \n'
+                           'MF282,Light-sheet microscopy,Staining,Zhuhao,Post sectioning: slices 1-9\n'
+                           'MF282,,Data acquisition,Nate,Blockface imaging\n'   # same note again: once
+                           'MF282,,Data acquisition,Nate,Second note\n')
+    assert out.columns[-1] == 'People notes'
+    # Roles in pipeline order; notes trimmed, deduplicated and joined; colons kept in the note
+    assert out.loc[0, 'People notes'] == ('Staining: Zhuhao: Post sectioning: slices 1-9; '
+                                          'Data acquisition: Nate: Blockface imaging, Second note')
+    assert out.loc[2, 'People notes'] == 'Data acquisition: Nate: Blockface imaging, Second note'  # not light-sheet
+    assert out.loc[5, 'People notes'] == ''
+
+
+def test_a_note_with_a_semicolon_is_warned_about(tmp_path, capsys):
+    out = people(tmp_path, 'Subject,Role,Person,Note\nMF282,Surgery,S,a; b\n')
+    assert 'cannot contain' in capsys.readouterr().out
+    assert out.loc[0, 'People notes'] == 'Surgery: S: a, b'
+
+
+# -- warnings ----------------------------------------------------------------------------------------------------
+
+def test_unknown_role_is_warned_about_and_skipped(tmp_path, capsys):
+    out = people(tmp_path, 'Subject,Role,Person\nMF282,Imaging,X\n')
+    assert "unknown role 'Imaging'" in capsys.readouterr().out
+    assert (out[ROLE_COLUMNS] == '').all().all()
+
+
+def test_unknown_modality_is_warned_about(tmp_path, capsys):
+    people(tmp_path, 'Modality,Role,Person\nMRI,Data acquisition,X\n')
+    output = capsys.readouterr().out
+    assert "unknown modality 'MRI'" in output
+    assert 'line 2: no files match (Data acquisition, X)' in output
+
+
+def test_rows_that_match_nothing_are_warned_about_with_their_line(tmp_path, capsys):
+    people(tmp_path, 'Subject,Role,Person\nMF282,Surgery,S\nNOPE,Surgery,T\n')
+    output = capsys.readouterr().out
+    assert 'line 3: no files match (Surgery, T)' in output and 'line 2' not in output
+
+
+# -- modalities --------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize('name,modality', [
+    ('sub-X_stain-LY_DF.ome.zarr', 'Dark-field microscopy'),
+    ('sub-X_stain-LY_DF_mask.ome.zarr', 'Dark-field microscopy'),
+    ('mf162LY_c13_s01nDF.jp2', 'Dark-field microscopy'),
+    ('sub-X_desc-CSD+fodf+l0.nii.gz', 'Unknown'),
+    ('sub-X_desc-CSD_ODFs.nii.gz', 'Unknown'),
+    ('sub-X_desc-ODF.nii.gz', 'Unknown'),
+    ('report.pdf', 'Unknown'),
+    ('sub-X_dwi_tractography-report.pdf', 'Diffusion MRI'),
+    ('template_desc-photographedfraction_photo.nii.gz', 'Blockface photo'),
+    ('sub-I58_chunk-0001_uCT.tiff', 'Micro-CT'),
+    ('sub-Hb1_desc-masked_uCT.ome.zarr', 'Micro-CT'),
+    ('sub-Hb1_space-XPCT_desc-nonrigid_uCT.nii.gz', 'HiP-CT'),  # XPCT comes first
+    ('sample18_structure_tensor.ome.zarr', 'Unknown'),
+    ('sub-X_uct.tif', 'Unknown'),  # uCT as written
+    ('sub-X_OCT.nii.gz', 'PS-OCT'),
+    ('sub-X_XPCT.ome.zarr', 'HiP-CT'),
+    ('sub-X_SPIM.ome.zarr', 'Light-sheet microscopy'),
+    ('sub-X_photo.tif', 'Blockface photo'),
+    ('sub-X_dwi.bval', 'Diffusion MRI'),
+])
+def test_parse_modality(name, modality):
+    assert em.parse_modality(f'rawdata/sub-X/{name}') == modality
+
+
+@pytest.mark.parametrize('path,modality', [
+    ('derivatives/sub-Hb1/dwi/sub-Hb1_space-XPCT_desc-CSD_tractography.trk', 'Diffusion MRI'),  # not HiP-CT
+    ('derivatives/dwi/sub-I58/lh/STN-GPi_b0.trk', 'Diffusion MRI'),
+    ('derivatives/dwi-20251106/sub-I58/tracts.trk.gz', 'Diffusion MRI'),
+    ('derivatives/tracts/sub-X/tracts.trk', 'Unknown'),  # not in a dwi folder
+    ('derivatives/dwiprep/sub-X/tracts.trk', 'Unknown'),  # dwiprep is not a dwi folder
+    ('derivatives/sub-X/dwi/sub-X_space-XPCT_FA.nii.gz', 'HiP-CT'),  # only tractograms
+    ('derivatives/sub-X/dwi.trk', 'Diffusion MRI'),  # the name says dwi
+])
+def test_tractograms_in_a_dwi_folder_are_diffusion_mri(path, modality):
+    assert em.parse_modality(path) == modality
+
+
+def test_micro_ct_is_a_known_modality():
+    assert 'Micro-CT' in em.modalities.values()
+
+
+@pytest.mark.parametrize('path,suffix', [
+    ('a/sub-I58_chunk-0001_uCT.tiff', 'uCT'),
+    ('a/sub-X_stain-LY_DF.ome.zarr', 'DF'),
+    ('a/README', 'README'),
+    ('dataset_description.json', 'description'),
+])
+def test_name_suffix(path, suffix):
+    assert em.name_suffix(path) == suffix
+
+
+# -- ordering ----------------------------------------------------------------------------------------------------
+
+ORDERED = """Subject,Modality,Extension,Role,Person,Note
+,Diffusion MRI,,Data acquisition,Ting,
+,,trk,Data analysis,Chiara,
+,,trk,Data analysis,Anastasia,
+,HiP-CT,,Data acquisition,Claire,
+MF2,,,Surgery,Suzanne,
+MF2,Light-sheet microscopy,,Data acquisition,Nate,
+MF2,PS-OCT,,Data analysis,Guillem,
+MF10,Light-sheet microscopy,,Staining,Zhuhao,
+MF10,Light-sheet microscopy,,Data analysis,Yael,
+MF10,Light-sheet microscopy,,Data analysis,James,
+"""
+
+SUBJECT_FILES = files(
+    ('D', '1', 'a/sub-MF2/x_SPIM.zarr', 'MF2', '', 'Light-sheet microscopy', ''),
+    ('D', '1', 'a/sub-MF2/y_SPIM.zarr', 'MF2', '', 'Light-sheet microscopy', ''),
+    ('D', '1', 'a/sub-MF2/z_OCT.nii', 'MF2', '', 'PS-OCT', ''),
+    ('D', '1', 'a/sub-MF10/x_SPIM.zarr', 'MF10', '', 'Light-sheet microscopy', ''),
+)
+
+
+def rows_of(path):
+    return list(csv.reader(open(path)))
+
+
+def test_order_people_keeps_an_ordered_file(tmp_path):
+    path = write(tmp_path, ORDERED)
+    header, rows = em.order_people(path, SUBJECT_FILES)
+    assert [header] + rows == rows_of(path)
+    assert em.people_in_order(SUBJECT_FILES, path)
+
+
+def test_order_people_restores_groups_and_keeps_names_in_order(tmp_path):
+    header, *rows = rows_of(write(tmp_path, ORDERED))
+    for seed in range(20):
+        shuffled = rows[:]
+        random.Random(seed).shuffle(shuffled)
+        buffer = io.StringIO()
+        csv.writer(buffer, lineterminator='\n').writerows([header] + shuffled)
+        path = write(tmp_path, buffer.getvalue(), f'shuffled{seed}.csv')
+        assert not em.people_in_order(SUBJECT_FILES, path) or shuffled == rows
+        _, ordered = em.order_people(path, SUBJECT_FILES)
+        person = header.index('Person')
+        group = lambda row: tuple(row[:person] + row[person + 1:])  # everything but the person  # noqa: E731
+        assert [group(r) for r in ordered] == sorted([group(r) for r in rows], key=[group(r) for r in rows].index)
+        # Within a group, names keep their shuffled order
+        for key in {group(r) for r in rows}:
+            assert [r[4] for r in ordered if group(r) == key] == [r[4] for r in shuffled if group(r) == key]
+
+
+def test_rows_for_every_subject_come_first_and_subjects_in_natural_order(tmp_path):
+    _, rows = em.order_people(write(tmp_path, ORDERED), SUBJECT_FILES)
+    subjects = [r[0] for r in rows]
+    assert subjects == [''] * 4 + ['MF2'] * 3 + ['MF10'] * 3  # MF2 before MF10
+
+
+def test_rows_without_a_modality_take_their_extensions_or_subjects(tmp_path):
+    main = em.main_modalities(SUBJECT_FILES)
+    assert main[em.identifier_key('MF2')] == 'Light-sheet microscopy'  # 2 light-sheet vs 1 PS-OCT
+    assert em.people_section({'Extension': 'trk'}, main) == 'Diffusion MRI'
+    assert em.people_section({'Subject': 'MF2'}, main) == 'Light-sheet microscopy'
+    assert em.people_section({'Subject': 'MF2', 'Modality': 'PS-OCT'}, main) == 'PS-OCT'
+    assert em.people_section({'Subject': 'NOPE'}, main) == ''
+
+
+def test_roles_follow_the_pipeline_within_a_subject_and_modality(tmp_path):
+    text = ('Subject,Modality,Role,Person\nA,PS-OCT,Data analysis,G\nA,PS-OCT,Annotation,C\n'
+            'A,PS-OCT,Data acquisition,H\nA,PS-OCT,Staining,Z\nA,PS-OCT,Surgery,S\n')
+    df = files(('D', '1', 'a/sub-A/x_OCT.nii', 'A', '', 'PS-OCT', ''))
+    _, rows = em.order_people(write(tmp_path, text), df)
+    assert [r[2] for r in rows] == ['Surgery', 'Staining', 'Data acquisition', 'Annotation', 'Data analysis']
+
+
+def test_sort_people_rewrites_the_file(tmp_path):
+    assets = tmp_path / 'assets.csv'
+    SUBJECT_FILES.to_csv(assets, index=False)
+    header, *rows = rows_of(write(tmp_path, ORDERED))
+    buffer = io.StringIO()
+    csv.writer(buffer, lineterminator='\n').writerows([header] + rows[::-1])
+    path = write(tmp_path, buffer.getvalue(), 'reversed.csv')
+    em.sort_people(path, str(assets))
+    _, expected = em.order_people(path, SUBJECT_FILES)
+    assert rows_of(path)[1:] == expected
+    assert em.people_in_order(SUBJECT_FILES, path)
+    before = open(path).read()
+    em.sort_people(path, str(assets))  # idempotent
+    assert open(path).read() == before
+
+
+# -- single files as folders ---------------------------------------------------------------------------------------
+
+def test_a_people_folder_can_be_a_single_file(tmp_path):
+    out = people(tmp_path, 'Folder,Role,Person\nderivatives/pipeline/sub-MR256/a.nii.gz,Data analysis,A\n')
+    assert list(out.index[out['Data analysis'] == 'A']) == [8]
+
+
+def test_a_mapping_folder_can_be_a_single_file(tmp_path):
+    mappings = write(tmp_path, 'Archive,Dataset,Folder,Modality,Subject,Note\n'
+                               'LINC,000003,derivatives/pipeline/sub-MR256/a.nii.gz,,,Remove\n'
+                               'LINC,000003,derivatives/pipeline2,Diffusion MRI,,\n', 'mappings.csv')
+    out = em.apply_mappings(FILES, em.load_mappings(mappings))
+    assert list(out.index[out.Note == 'Remove']) == [8]
+    assert list(out.index[out.Modality == 'Diffusion MRI']) == [4, 9]  # 4 already was

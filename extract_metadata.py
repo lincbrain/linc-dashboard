@@ -1,6 +1,9 @@
+import csv
+import io
 import math
 import os
 import re
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from fnmatch import fnmatch
@@ -19,7 +22,17 @@ modalities = {'oct': 'PS-OCT',
               'xpct': 'HiP-CT',
               'dwi': 'Diffusion MRI',
               'spim': 'Light-sheet microscopy',
-              'photo': 'Blockface photo'}
+              'photo': 'Blockface photo',
+              'uct': 'Micro-CT'}
+# Suffixes matched by a pattern instead: DF only in uppercase and not within a word, as in _DF.ome.zarr,
+# _DF_mask.ome.zarr or s01nDF.jp2, but not fODF, ODFs, .pdf or photographedfraction; uCT as written and not
+# within a word, as in _uCT.tiff, but not structure
+MODALITY_PATTERNS = {'df': re.compile(r'(?<![A-Z])DF(?![A-Za-z])'),
+                     'uct': re.compile(r'(?<![A-Za-z])uCT(?![A-Za-z])')}
+# Tractograms in a dwi folder (dwi, or e.g. dwi-20251106) are diffusion MRI, whatever their name says, e.g.
+# sub-Hb1_space-XPCT_desc-CSD_tractography.trk
+TRACTOGRAM_EXTENSIONS = ('trk', 'trk.gz')
+DWI_FOLDER = re.compile(r'dwi([-_].*)?', re.IGNORECASE)
 
 # Not validated (as by the BIDS validator); raw data may be under rawdata/
 BIDS_UNVALIDATED_FOLDERS = ('derivatives', 'sourcedata', 'code')
@@ -35,6 +48,7 @@ NOT_APPLICABLE = 'n/a'
 MAPPINGS_CSV = './curation/mappings.csv'
 UNMAPPED_CSV = './curation/unmapped.csv'
 SAMPLES_CSV = './curation/samples.csv'
+PEOPLE_CSV = './curation/people.csv'
 UNMAPPED_FOLDER_DEPTH = 3
 
 # Internal and published subject identifiers: the source of https://docs.lincbrain.org/data/identifiers/
@@ -74,6 +88,16 @@ MISSING_DERIVATIVES_DESCRIPTION = 'Missing derivatives description: add dataset_
 # Note for source data whose subject is not given by its folder
 NOT_IN_SUBJECT_FOLDER = 'Not in a subject folder: move to sourcedata/sub-<label>/'
 NOTE_SEPARATOR = '; '
+
+# Who did the surgeries (e.g. injections), stained the tissue, acquired the data, annotated it and analyzed it:
+# a column each
+ROLES = ('Surgery', 'Staining', 'Data acquisition', 'Annotation', 'Data analysis')
+# Columns of curation/people.csv that, when not empty, narrow the files a row applies to
+PEOPLE_MATCH_FIELDS = ('Archive', 'Dataset', 'Subject', 'Sample', 'Modality', 'Stain', 'Extension')
+# Column of the assets CSV with the people's notes, e.g. "Data acquisition: Nate: blockface imaging"
+PEOPLE_NOTES = 'People notes'
+# The section of curation/people.csv for rows without a modality, by their extension or suffix
+PEOPLE_SECTIONS = {'trk': 'Diffusion MRI', 'trk.gz': 'Diffusion MRI'}
 
 # GitHub rejects files over 100 MB
 MAX_CSV_BYTES = 95_000_000
@@ -442,8 +466,14 @@ def parse_stain(path):
 
 
 def parse_modality(path):
-    filename = path.split('/')[-1].lower()
-    return next((value for key, value in modalities.items() if key in filename), UNKNOWN)
+    *folders, filename = path.split('/')
+    if parse_extension(path) in TRACTOGRAM_EXTENSIONS and any(DWI_FOLDER.fullmatch(folder) for folder in folders):
+        return 'Diffusion MRI'
+    for suffix, modality in modalities.items():
+        pattern = MODALITY_PATTERNS.get(suffix)
+        if pattern.search(filename) if pattern else suffix in filename.lower():
+            return modality
+    return UNKNOWN
 
 
 COMPRESSION_SUFFIXES = {'.gz', '.bz2', '.xz', '.zst'}
@@ -627,7 +657,8 @@ def apply_mappings(df, mappings):
         for mapping in mappings:
             if (mapping['Archive'], mapping['Dataset']) != (record['Archive'], record['Dataset']):
                 continue
-            if mapping['Folder'] and not record['Path'].startswith(mapping['Folder'] + '/'):
+            # A folder, or a single file
+            if mapping['Folder'] and record['Path'] != mapping['Folder'] and not record['Path'].startswith(mapping['Folder'] + '/'):
                 continue
             applied = not (mapping['Modality'] or mapping['Subject'])
             for field in ('Modality', 'Subject'):
@@ -757,6 +788,148 @@ def apply_identifiers(df, index):
     return pd.DataFrame(records, columns=df.columns)
 
 
+def load_people(path=PEOPLE_CSV, index=None):
+    """Curated people, each with a role for the files a row matches; subjects as shown (see identifier_index)."""
+    rows = read_strings(path)
+    if rows is None:
+        return []
+    known = set(modalities.values())
+    people = []
+    for number, row in enumerate(rows.to_dict('records')):
+        row['_line'] = number + 2  # after the header
+        row['Folder'] = row.get('Folder', '').strip('/')
+        # Either identifier, e.g. I80 or Ha1
+        if row.get('Subject'):
+            row['Subject'] = subject_of(row['Subject'], index or {})
+        row['Person'] = row['Person'].strip()
+        row['Note'] = row.get('Note', '').strip()
+        if NOTE_SEPARATOR.strip() in row['Note']:
+            warn(f"{path}: the note of {row['Person']} cannot contain {NOTE_SEPARATOR.strip()!r}: {row['Note']!r}")
+            row['Note'] = row['Note'].replace(NOTE_SEPARATOR.strip(), ',')
+        if row['Role'] not in ROLES:
+            warn(f"{path}: unknown role {row['Role']!r} for {row['Person']} (not one of {', '.join(ROLES)})")
+            continue
+        if row.get('Modality') and row['Modality'] not in known:
+            warn(f"{path}: unknown modality {row['Modality']!r} for {row['Person']}")
+        if row['Person']:
+            people.append(row)
+    return people
+
+
+def name_suffix(path):
+    """The BIDS suffix of a file name, e.g. uCT for sub-I58_sample-blockIC1_chunk-0001_uCT.tiff."""
+    return path.split('/')[-1].split('.', 1)[0].rsplit('_', 1)[-1]
+
+
+def apply_people(df, people):
+    """Add a column for each role, with the people of the rows that match each file, and their notes."""
+    names = {role: {} for role in ROLES}  # {role: {row index: [person]}}
+    notes = {}  # {row index: {(role, person): [note]}}
+    suffixes = descriptions = None
+    for row in people:
+        match = pd.Series(True, index=df.index)
+        if row['Folder']:  # a folder, or a single file
+            match &= (df['Path'] == row['Folder']) | df['Path'].str.startswith(row['Folder'] + '/')
+        for field in PEOPLE_MATCH_FIELDS:
+            if row.get(field):
+                match &= df[field] == row[field]
+        if row.get('Suffix'):
+            if suffixes is None:
+                suffixes = df['Path'].map(name_suffix)
+            match &= suffixes == row['Suffix']
+        if row.get('Desc'):
+            if descriptions is None:
+                # The BIDS desc- label of the file name, e.g. gt for sub-PH1_seg-GM_desc-gt_SPIM.nii.gz
+                descriptions = df['Path'].map(lambda path: bids_label(path.split('/')[-1], 'desc') or '')
+            match &= descriptions == row['Desc']
+        indices = match.to_numpy().nonzero()[0]
+        if not len(indices):
+            warn(f"{PEOPLE_CSV}, line {row['_line']}: no files match ({row['Role']}, {row['Person']})")
+        for index in indices:
+            listed = names[row['Role']].setdefault(index, [])
+            if row['Person'] not in listed:
+                listed.append(row['Person'])
+            if row['Note']:
+                texts = notes.setdefault(index, {}).setdefault((row['Role'], row['Person']), [])
+                if row['Note'] not in texts:
+                    texts.append(row['Note'])
+
+    def notes_of(index):
+        by_person = sorted(notes.get(index, {}).items(), key=lambda item: ROLES.index(item[0][0]))
+        return NOTE_SEPARATOR.join(f"{role}: {person}: {', '.join(texts)}" for (role, person), texts in by_person)
+
+    columns = {role: [NOTE_SEPARATOR.join(by_index.get(index, ())) for index in range(len(df))]
+               for role, by_index in names.items()}
+    columns[PEOPLE_NOTES] = [notes_of(index) for index in range(len(df))]
+    return df.assign(**columns)
+
+
+def natural_key(text):
+    """Orders numbers by value: MF282 < MF283, slice9 < slice10."""
+    return [int(part) if part.isdigit() else part.lower() for part in re.split(r'(\d+)', text)]
+
+
+def main_modalities(df):
+    """{identifier_key(label): the known modality of most of the subject's files}, for each identifier."""
+    known = df[df['Modality'] != UNKNOWN]
+    columns = [column for column in ('Subject', 'Internal identifier', 'Published identifier') if column in known]
+    labels = pd.concat([known[[column, 'Modality']].set_axis(['Label', 'Modality'], axis=1) for column in columns])
+    labels = labels[(labels['Label'] != '') & ~labels['Label'].str.lower().isin((PUBLISHED_PENDING, PUBLISHED_NONE))]
+    counts = labels.assign(Key=labels['Label'].map(identifier_key)).groupby(['Key', 'Modality']).size()
+    return {key: modality for (key, modality), _ in counts.sort_values(ascending=False).groupby(level=0).head(1).items()}
+
+
+def people_section(row, modalities_by_subject):
+    """The modality a row of curation/people.csv is about: its own, its files' (by extension or suffix) or else
+    its subject's."""
+    if row.get('Modality'):
+        return row['Modality']
+    for field in ('Extension', 'Suffix'):
+        if row.get(field) in PEOPLE_SECTIONS:
+            return PEOPLE_SECTIONS[row[field]]
+    return modalities_by_subject.get(identifier_key(row.get('Subject', '')), '')
+
+
+def order_people(path, df):
+    """curation/people.csv's header and rows, in order: by subject (rows for every subject first), then modality
+    (see people_section), then role. Rows that are otherwise equal keep their order, and so do their names."""
+    header, *rows = list(csv.reader(io.StringIO(Path(path).read_text())))
+    modalities_by_subject = main_modalities(df)
+
+    def key(item):
+        number, row = item
+        fields = dict(zip(header, row))
+        subject = fields.get('Subject', '')
+        role = fields.get('Role', '')
+        return (bool(subject), natural_key(subject), people_section(fields, modalities_by_subject).lower() or '~',
+                ROLES.index(role) if role in ROLES else len(ROLES),
+                fields.get('Archive', ''), fields.get('Dataset', ''),
+                fields.get('Folder', ''), fields.get('Extension', ''), fields.get('Desc', ''), fields.get('Suffix', ''),
+                number)
+
+    return header, [row for _, row in sorted(enumerate(rows), key=key)]
+
+
+def people_in_order(df, path=PEOPLE_CSV):
+    if not os.path.exists(path):
+        return True
+    header, rows = order_people(path, df)
+    return list(csv.reader(io.StringIO(Path(path).read_text()))) == [header] + rows
+
+
+def sort_people(path=PEOPLE_CSV, assets=ASSETS_CSV):
+    """Rewrite curation/people.csv in order (see order_people), with the subjects' modalities of the last run."""
+    df = read_strings(assets, usecols=lambda column: column in {
+        'Archive', 'Dataset', 'Path', 'Subject', 'Internal identifier', 'Published identifier', 'Modality', 'Note'})
+    # e.g. MF283's light-sheet folders
+    df = apply_mappings(df, load_mappings())
+    header, rows = order_people(path, df)
+    buffer = io.StringIO()
+    csv.writer(buffer, lineterminator='\n').writerows([header] + rows)
+    Path(path).write_text(buffer.getvalue())
+    print(f'{path}: {len(rows)} rows in order')
+
+
 def summarize_unmapped(df, depth=UNMAPPED_FOLDER_DEPTH):
     """Folders with files of unknown modality or subject."""
     unknown = df[(df['Modality'] == UNKNOWN) | (df['Subject'] == UNKNOWN)]
@@ -782,7 +955,10 @@ def write_csvs(df, df_names, directory='./static', unmapped_path=UNMAPPED_CSV):
     summarize_unmapped(df).to_csv(unmapped_path, index=False)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and sys.argv[1:] == ['--sort-people']:
+    # After editing curation/people.csv
+    sort_people()
+elif __name__ == "__main__":
     cache = load_cache()
     assets, names = [], []
     for archive, config in ARCHIVES.items():
@@ -802,4 +978,7 @@ if __name__ == "__main__":
     index = identifier_index(load_identifiers())
     df = apply_identifiers(df, index)
     df = apply_sample_names(df, load_sample_names(index=index))
+    df = apply_people(df, load_people(index=index))
+    if not people_in_order(df):
+        warn(f'{PEOPLE_CSV} is not in order: run python extract_metadata.py --sort-people')
     write_csvs(df, pd.concat(names, ignore_index=True))

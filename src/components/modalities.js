@@ -8,7 +8,8 @@ export const MODALITIES = [
   { name: "Diffusion MRI", color: "var(--modality-3)" },
   { name: "HiP-CT", color: "var(--modality-4)" },
   { name: "Light-sheet microscopy", color: "var(--modality-5)" },
-  { name: "PS-OCT", color: "var(--modality-6)" },
+  { name: "Micro-CT", color: "var(--modality-6)" },
+  { name: "PS-OCT", color: "var(--modality-7)" },
   { name: "Unknown", color: "var(--modality-unknown)" },
 ];
 

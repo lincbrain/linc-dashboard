@@ -1,0 +1,6 @@
+# The tests' dependencies: the extraction's, at the versions of requirements.txt, and pytest. To update
+# requirements-test.txt (after requirements.txt), run:
+#   uv pip compile requirements-test.in --universal --python-version 3.11 --generate-hashes -o requirements-test.txt
+-r requirements.in
+-c requirements.txt
+pytest
