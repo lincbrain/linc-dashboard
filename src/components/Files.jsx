@@ -1,11 +1,12 @@
 import { useDeferredValue, useMemo } from "react";
 import Link from "@docusaurus/Link";
 import DataTable from "./DataTable";
+import FilterPanel, { ClearFilters } from "./FilterPanel";
 import LoadingState from "./LoadingState";
 import MultiSelect from "./MultiSelect";
 import { PeopleFilters, PeopleList } from "./People";
 import { DateFilters } from "./OverviewFilters";
-import useUrlFilters, { emptyFilters, hasFilters } from "./useUrlFilters";
+import useUrlFilters, { countFilters, emptyFilters } from "./useUrlFilters";
 import { compareModalities, modalityColor } from "./modalities";
 import {
   useCsv,
@@ -338,7 +339,9 @@ function FilesTable({ rows, csvUrl }) {
     () => filterFiles(files, deferredFilters, deferredQuery),
     [files, deferredFilters, deferredQuery],
   );
-  const isFiltered = hasFilters(FILTER_SCHEMA, filters);
+  const filterCount = countFilters(FILTER_SCHEMA, filters);
+  const isFiltered = filterCount > 0;
+  const clearFilters = () => setFilters(emptyFilters(FILTER_SCHEMA));
   const showPeople = useMemo(() => hasPeople(files), [files]);
 
   function changeFilters(changes) {
@@ -390,7 +393,7 @@ function FilesTable({ rows, csvUrl }) {
 
   return (
     <>
-      <div className={`${filterStyles.toolbar} ${filterStyles.rows}`}>
+      <FilterPanel count={filterCount} onClear={clearFilters} className={filterStyles.rows}>
         <div className={filterStyles.row}>
           {SHARED_FILTERS.map(renderDropdown)}
           <DateFilters files={files} filters={filters} onChange={changeFilters} />
@@ -401,11 +404,7 @@ function FilesTable({ rows, csvUrl }) {
             roleSizes={roleSizes}
             onChange={changeFilters}
           />
-          {isFiltered && (
-            <button type="button" className={filterStyles.clear} onClick={() => setFilters(emptyFilters(FILTER_SCHEMA))}>
-              Clear filters
-            </button>
-          )}
+          <ClearFilters />
         </div>
         <div className={filterStyles.row}>
           <label className={`${filterStyles.filter} ${filterStyles.search}`}>
@@ -419,7 +418,7 @@ function FilesTable({ rows, csvUrl }) {
           </label>
           {FILE_FILTERS.map(renderDropdown)}
         </div>
-      </div>
+      </FilterPanel>
 
       <div className={styles.status}>
         <span role="status">

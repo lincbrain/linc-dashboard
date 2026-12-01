@@ -33,8 +33,10 @@ export function filtersToSearch(schema, filters) {
   return search ? `?${search}` : "";
 }
 
-export function hasFilters(schema, filters) {
-  return Object.entries(schema).some(([key, { multi }]) => (multi ? filters[key].length > 0 : filters[key].trim() !== ""));
+// The number of filters set, e.g. 2 for some modalities and an archive
+export function countFilters(schema, filters) {
+  const isSet = ([key, { multi }]) => (multi ? filters[key].length > 0 : filters[key].trim() !== "");
+  return Object.entries(schema).filter(isSet).length;
 }
 
 const carried = new Map();

@@ -1,8 +1,9 @@
 import { useMemo } from "react";
+import FilterPanel, { ClearFilters } from "./FilterPanel";
 import MultiSelect from "./MultiSelect";
 import Segmented from "./Segmented";
 import { PeopleFilters } from "./People";
-import { emptyFilters, hasFilters } from "./useUrlFilters";
+import { countFilters, emptyFilters } from "./useUrlFilters";
 import { modalityColor } from "./modalities";
 import { ARCHIVES, formatBytes } from "./data";
 import { OVERVIEW_FILTERS, basisOf } from "./overview";
@@ -65,9 +66,11 @@ export default function OverviewFilters({
   showPeople,
 }) {
   const update = (changes) => setFilters({ ...filters, ...changes });
+  const count = countFilters(OVERVIEW_FILTERS, filters);
+  const clear = () => setFilters(emptyFilters(OVERVIEW_FILTERS));
 
   return (
-    <div className={styles.toolbar}>
+    <FilterPanel count={count} onClear={clear}>
       <MultiSelect
         label="Modality"
         allLabel="All modalities"
@@ -98,11 +101,7 @@ export default function OverviewFilters({
         roleSizes={roleSizes}
         onChange={update}
       />
-      {hasFilters(OVERVIEW_FILTERS, filters) && (
-        <button type="button" className={styles.clear} onClick={() => setFilters(emptyFilters(OVERVIEW_FILTERS))}>
-          Clear filters
-        </button>
-      )}
-    </div>
+      <ClearFilters />
+    </FilterPanel>
   );
 }
