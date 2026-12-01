@@ -818,7 +818,7 @@ def apply_people(df, people):
     """Add a column for each role, with the people of the rows that match each file, and their notes."""
     names = {role: {} for role in ROLES}  # {role: {row index: [person]}}
     notes = {}  # {row index: {(role, person): [note]}}
-    suffixes = None
+    suffixes = descriptions = None
     for row in people:
         match = pd.Series(True, index=df.index)
         if row['Folder']:
@@ -830,6 +830,11 @@ def apply_people(df, people):
             if suffixes is None:
                 suffixes = df['Path'].map(name_suffix)
             match &= suffixes == row['Suffix']
+        if row.get('Desc'):
+            if descriptions is None:
+                # The BIDS desc- label of the file name, e.g. gt for sub-PH1_seg-GM_desc-gt_SPIM.nii.gz
+                descriptions = df['Path'].map(lambda path: bids_label(path.split('/')[-1], 'desc') or '')
+            match &= descriptions == row['Desc']
         indices = match.to_numpy().nonzero()[0]
         if not len(indices):
             warn(f"{PEOPLE_CSV}, line {row['_line']}: no files match ({row['Role']}, {row['Person']})")
@@ -892,7 +897,8 @@ def order_people(path, df):
         return (bool(subject), natural_key(subject), people_section(fields, modalities_by_subject).lower() or '~',
                 ROLES.index(role) if role in ROLES else len(ROLES),
                 fields.get('Archive', ''), fields.get('Dataset', ''),
-                fields.get('Folder', ''), fields.get('Extension', ''), fields.get('Suffix', ''), number)
+                fields.get('Folder', ''), fields.get('Extension', ''), fields.get('Desc', ''), fields.get('Suffix', ''),
+                number)
 
     return header, [row for _, row in sorted(enumerate(rows), key=key)]
 

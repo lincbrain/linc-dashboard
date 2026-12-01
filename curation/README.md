@@ -78,15 +78,16 @@ role:
 | `Subject` | Only the files of this subject, by either of its identifiers (e.g. `I80` or `Ha1`). Optional. |
 | `Modality` | Only the files of this modality, e.g. `PS-OCT`. Optional. |
 | `Extension` | Only the files with this extension, as on the dashboard, e.g. `trk`; compressed files have their own, e.g. `trk.gz`. Optional. |
+| `Desc` | Only the files with this BIDS `desc-` label, e.g. `gt` for `sub-PH1_stain-NEFH_seg-GM_desc-gt_SPIM.nii.gz`. Optional. |
 | `Role` | `Surgery`, `Staining`, `Data acquisition`, `Annotation` or `Data analysis` |
 | `Person` | The person's name, as it should appear on the dashboard |
 | `Note` | Shown after the person's name on the dashboard, e.g. `Blockface imaging` for `Nate (Blockface imaging)`. Cannot contain `;`. Optional. |
 
 A row applies to the files that match all of its non-empty columns, in every
 dataset, including datasets added later. For example,
-`MF282,Light-sheet microscopy,,Data acquisition,Jane Doe,` lists Jane Doe for
-the acquisition of MF282's light-sheet files, `,HiP-CT,,Data acquisition,Jane Doe,`
-for the acquisition of all HiP-CT files, and `,,trk,Data analysis,Jane Doe,`
+`MF282,Light-sheet microscopy,,,Data acquisition,Jane Doe,` lists Jane Doe for
+the acquisition of MF282's light-sheet files, `,HiP-CT,,,Data acquisition,Jane Doe,`
+for the acquisition of all HiP-CT files, and `,,trk,,Data analysis,Jane Doe,`
 for the analysis of all `.trk` tractograms.
 
 To limit rows further, add any of these columns:
