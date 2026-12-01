@@ -29,6 +29,10 @@ modalities = {'oct': 'PS-OCT',
 # within a word, as in _uCT.tiff, but not structure
 MODALITY_PATTERNS = {'df': re.compile(r'(?<![A-Z])DF(?![A-Za-z])'),
                      'uct': re.compile(r'(?<![A-Za-z])uCT(?![A-Za-z])')}
+# Tractograms in a dwi folder (dwi, or e.g. dwi-20251106) are diffusion MRI, whatever their name says, e.g.
+# sub-Hb1_space-XPCT_desc-CSD_tractography.trk
+TRACTOGRAM_EXTENSIONS = ('trk', 'trk.gz')
+DWI_FOLDER = re.compile(r'dwi([-_].*)?', re.IGNORECASE)
 
 # Not validated (as by the BIDS validator); raw data may be under rawdata/
 BIDS_UNVALIDATED_FOLDERS = ('derivatives', 'sourcedata', 'code')
@@ -462,7 +466,9 @@ def parse_stain(path):
 
 
 def parse_modality(path):
-    filename = path.split('/')[-1]
+    *folders, filename = path.split('/')
+    if parse_extension(path) in TRACTOGRAM_EXTENSIONS and any(DWI_FOLDER.fullmatch(folder) for folder in folders):
+        return 'Diffusion MRI'
     for suffix, modality in modalities.items():
         pattern = MODALITY_PATTERNS.get(suffix)
         if pattern.search(filename) if pattern else suffix in filename.lower():
