@@ -75,7 +75,8 @@ role:
 
 | Column | Meaning |
 | --- | --- |
-| `Folder` | Only the files under this folder (or this file), in any dataset, e.g. `derivatives/james`. Optional. |
+| `Dataset` | Only the files of this dataset, e.g. `001411`. Empty for every dataset. |
+| `Folder` | Only the files under this folder (or this file), e.g. `derivatives/james`. Optional. |
 | `Subject` | Only the files of this subject, by either of its identifiers (e.g. `I80` or `Ha1`). Optional. |
 | `Modality` | Only the files of this modality, e.g. `PS-OCT`. Optional. |
 | `Extension` | Only the files with this extension, as on the dashboard, e.g. `trk`; compressed files have their own, e.g. `trk.gz`. Optional. |
@@ -85,10 +86,10 @@ role:
 | `Note` | Shown after the person's name on the dashboard, e.g. `blockface imaging` for `Nate (blockface imaging)`. Cannot contain `;`. Optional. |
 
 A row applies to the files that match all of its non-empty columns, in every
-dataset, including datasets added later. For example,
-`,MF282,Light-sheet microscopy,,,Data acquisition,Jane Doe,` lists Jane Doe for
-the acquisition of MF282's light-sheet files, `,,HiP-CT,,,Data acquisition,Jane Doe,`
-for the acquisition of all HiP-CT files, and `,,,trk,,Data analysis,Jane Doe,`
+dataset unless it names one, including datasets added later. For example,
+`,,MF282,Light-sheet microscopy,,,Data acquisition,Jane Doe,` lists Jane Doe for
+the acquisition of MF282's light-sheet files, `,,,HiP-CT,,,Data acquisition,Jane Doe,`
+for the acquisition of all HiP-CT files, and `,,,,trk,,Data analysis,Jane Doe,`
 for the analysis of all `.trk` tractograms.
 
 To limit rows further, add any of these columns:
@@ -96,7 +97,6 @@ To limit rows further, add any of these columns:
 | Column | Meaning |
 | --- | --- |
 | `Archive` | `LINC` (lincbrain.org) or `DANDI` (dandiarchive.org) |
-| `Dataset` | Dataset identifier, e.g. `001412` |
 | `Sample` | Sample, as shown on the dashboard (after `samples.csv`), e.g. `slice079` |
 | `Stain` | BIDS `stain-` label, e.g. `LY` |
 | `Suffix` | BIDS suffix at the end of the file name, before the extension, e.g. `DF` for `sub-MR243_stain-LY_DF.ome.zarr` |
