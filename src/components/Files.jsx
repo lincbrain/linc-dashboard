@@ -1,7 +1,7 @@
 import { useDeferredValue, useMemo } from "react";
 import Link from "@docusaurus/Link";
 import DataTable from "./DataTable";
-import FilterPanel from "./FilterPanel";
+import FilterPanel, { ClearFilters } from "./FilterPanel";
 import LoadingState from "./LoadingState";
 import MultiSelect from "./MultiSelect";
 import { PeopleFilters, PeopleList } from "./People";
@@ -404,11 +404,7 @@ function FilesTable({ rows, csvUrl }) {
             roleSizes={roleSizes}
             onChange={changeFilters}
           />
-          {isFiltered && (
-            <button type="button" className={filterStyles.clear} onClick={clearFilters}>
-              Clear filters
-            </button>
-          )}
+          <ClearFilters />
         </div>
         <div className={filterStyles.row}>
           <label className={`${filterStyles.filter} ${filterStyles.search}`}>

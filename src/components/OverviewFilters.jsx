@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import FilterPanel from "./FilterPanel";
+import FilterPanel, { ClearFilters } from "./FilterPanel";
 import MultiSelect from "./MultiSelect";
 import Segmented from "./Segmented";
 import { PeopleFilters } from "./People";
@@ -101,11 +101,7 @@ export default function OverviewFilters({
         roleSizes={roleSizes}
         onChange={update}
       />
-      {count > 0 && (
-        <button type="button" className={styles.clear} onClick={clear}>
-          Clear filters
-        </button>
-      )}
+      <ClearFilters />
     </FilterPanel>
   );
 }
