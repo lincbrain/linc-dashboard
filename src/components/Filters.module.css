@@ -1,11 +1,26 @@
+.panel {
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+/* The "Filters" button and its "Clear filters" */
+.panelBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.75rem 1rem;
-  margin-bottom: 1.25rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  margin-top: 1rem;
+}
+
+.collapsed {
+  display: none;
 }
 
 .filter {
@@ -100,13 +115,6 @@
   }
 }
 
-/* The "Filters" button and its own "Clear filters"; on narrow screens only (see FilterPanel.jsx) */
-.panelBar {
-  display: none;
-  flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-}
-
 .toggle {
   display: inline-flex;
   align-items: center;
@@ -153,30 +161,16 @@
   transform: rotate(180deg);
 }
 
-/* Docusaurus's mobile breakpoint */
-@media (max-width: 996px) {
-  .panel {
-    margin-bottom: 1.25rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--ifm-color-emphasis-200);
-  }
-
-  .panelBar {
-    display: flex;
-  }
-
-  .panel > .toolbar {
-    margin: 1rem 0 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .panel > .collapsed {
+/* "Clear filters" (see FilterPanel.jsx): while open on wide screens, the toolbar's; otherwise the bar's. Docusaurus's
+   mobile breakpoint. */
+@media (min-width: 997px) {
+  .open > .panelBar .clear {
     display: none;
   }
+}
 
-  /* The bar has one */
-  .panel > .toolbar .clear {
+@media (max-width: 996px) {
+  .toolbar .clear {
     display: none;
   }
 }

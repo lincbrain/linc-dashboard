@@ -4,24 +4,21 @@ import styles from "./Filters.module.css";
 
 const ClearContext = createContext(null);
 
-// The filters' toolbar; on narrow screens, collapsed behind a "Filters" button, so that the data shows first
+// The filters' toolbar, collapsed behind a "Filters" button until opened, so that the data shows first
 export default function FilterPanel({ count, onClear, className, children }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const toggleRef = useRef(null);
-  const toolbarRef = useRef(null);
 
-  // "Clear filters" goes away, so move the focus to the Filters button (on narrow screens) or else the first filter
+  // "Clear filters" goes away, so move the focus to the Filters button
   function clear() {
     onClear();
-    const toggle = toggleRef.current;
-    if (toggle.offsetParent) toggle.focus();
-    else toolbarRef.current.querySelector("button, select, input")?.focus();
+    toggleRef.current.focus();
   }
 
   return (
     <ClearContext.Provider value={{ count, clear }}>
-      <div className={styles.panel}>
+      <div className={clsx(styles.panel, open && styles.open)}>
         <div className={styles.panelBar}>
           <button
             type="button"
@@ -55,7 +52,7 @@ export default function FilterPanel({ count, onClear, className, children }) {
           </button>
           <ClearFilters />
         </div>
-        <div id={id} ref={toolbarRef} className={clsx(styles.toolbar, className, !open && styles.collapsed)}>
+        <div id={id} className={clsx(styles.toolbar, className, !open && styles.collapsed)}>
           {children}
         </div>
       </div>
@@ -63,7 +60,7 @@ export default function FilterPanel({ count, onClear, className, children }) {
   );
 }
 
-// Once a filter is set; in the toolbar, and beside the Filters button on narrow screens (where the toolbar's is hidden)
+// Once a filter is set; beside the Filters button, or, while the toolbar is open on a wide screen, at its end instead
 export function ClearFilters() {
   const { count, clear } = useContext(ClearContext);
   if (!count) return null;
