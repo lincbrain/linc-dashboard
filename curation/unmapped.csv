@@ -116,7 +116,7 @@ LINC,000006,,2,0.0,2,0,0,dataset_description.json
 LINC,000006,derivatives/sub-JL1,2,0.14,2,0,0,derivatives/sub-JL1/img_em.nii.gz
 LINC,000010,,2,16.44,2,1,1,correg.mat
 LINC,000010,cor_tiffs,25,8.12,25,25,25,cor_tiffs/Composite.png
-LINC,000010,derivatives,6,28.59,6,0,6,derivatives/sub-human_stain-NEFH_FLOU.tiff
+LINC,000010,derivatives,6,28.59,6,0,0,derivatives/sub-human_stain-NEFH_FLOU.tiff
 LINC,000010,multicolor_section_run11__y06_z01_HR,2087,16.93,2087,2087,2087,multicolor_section_run11__y06_z01_HR/0000000000spool.dat
 LINC,000010,multicolor_section_run11__y06_z01_HR/ModifiedData,1,0.0,1,1,1,multicolor_section_run11__y06_z01_HR/ModifiedData/multicolor_section_run11__y06_z01_HRlocations.dat
 LINC,000010,multicolor_section_run11__y06_z01_HR_C2,1278,10.61,1278,1278,1278,multicolor_section_run11__y06_z01_HR_C2/0000000000spool.dat

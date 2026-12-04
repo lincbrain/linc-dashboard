@@ -2,7 +2,7 @@ Archive,Dataset,Name,Species,Modality,Size (GB),Subject,Samples,Extension,First 
 LINC,000003,Macaque brain sections from the Haber collection,Macaque,"Unknown,Diffusion MRI,Blockface photo,Dark-field microscopy",3670.77,"n/a,MF278,MR243,MR256,MF191,MF275,MN083,MN115,MR252,MF162",177,"json,nii.gz,pial,white,trk,zarr,OME-Zarr v0.4,mat,yml,png,timg,log,tsv,bval,bvec,tif,,jp2,ASC,JPG",2024-03-10,2025-12-18
 LINC,000005,Pilot human brains,Human,"Unknown,Diffusion MRI,HiP-CT,Micro-CT",11426.41,"n/a,I35,Hb0,EXC004,EXC025,S45,Hb1",10,"json,nii.gz,trk,bvals,bvecs,zarr,pdf,mat,fib.gz,trk.gz,png,lta,scene,nii,OME-Zarr v0.4,tiff,tsv",2024-03-26,2025-11-10
 LINC,000006,Human axon EM data,Human,Unknown,0.14,"n/a,JL1",0,"json,nii.gz,tsv",2024-04-04,2024-04-04
-LINC,000010,Test LSM data,"Unknown,n/a",Unknown,454.56,"Unknown,n/a,human,macaque",0,"png,jpg,avi,gif,tiff,mat,json,dat,sifx,ini,OME-Zarr v0.4,bin",2024-11-14,2025-10-28
+LINC,000010,Test LSM data,"Unknown,n/a,Human,Macaque",Unknown,454.56,"Unknown,n/a,human,macaque",0,"png,jpg,avi,gif,tiff,mat,json,dat,sifx,ini,OME-Zarr v0.4,bin",2024-11-14,2025-10-28
 LINC,000049,LINC human brains,Human,"Unknown,HiP-CT,Micro-CT",29.51,"n/a,Hb1",3,"json,tsv,OME-Zarr v0.4,tif",2025-10-15,2026-02-26
 LINC,000051,linc-convert CI test data,"n/a,Unknown",Unknown,0.53,"n/a,test1,test",0,"json,dat,mat,zip",2025-05-16,2025-07-22
 LINC,000052,Test & Scratch Dataset,"Human,Unknown,Mouse,Macaque","Unknown,Light-sheet microscopy,PS-OCT",9555.85,"Unknown,mouse",12,"OME-Zarr v0.4,zarr,nii.gz,mat,nii",2025-08-26,2026-03-26
