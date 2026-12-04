@@ -5,7 +5,7 @@ LINC,000006,Human axon EM data,Human,Unknown,0.14,"n/a,JL1",0,"json,nii.gz,tsv",
 LINC,000010,Test LSM data,"Unknown,n/a",Unknown,454.56,"Unknown,n/a,human,macaque",0,"png,jpg,avi,gif,tiff,mat,json,dat,sifx,ini,OME-Zarr v0.4,bin",2024-11-14,2025-10-28
 LINC,000049,LINC human brains,Human,"Unknown,HiP-CT,Micro-CT",29.51,"n/a,Hb1",3,"json,tsv,OME-Zarr v0.4,tif",2025-10-15,2026-02-26
 LINC,000051,linc-convert CI test data,"n/a,Unknown",Unknown,0.53,"n/a,test1,test",0,"json,dat,mat,zip",2025-05-16,2025-07-22
-LINC,000052,Test & Scratch Dataset,"Unknown,Mouse","Unknown,Light-sheet microscopy,PS-OCT",9555.85,"Unknown,mouse",12,"OME-Zarr v0.4,zarr,nii.gz,mat,nii",2025-08-26,2026-03-26
+LINC,000052,Test & Scratch Dataset,"Human,Unknown,Mouse,Macaque","Unknown,Light-sheet microscopy,PS-OCT",9555.85,"Unknown,mouse",12,"OME-Zarr v0.4,zarr,nii.gz,mat,nii",2025-08-26,2026-03-26
 LINC,000053,PSOCT Human Data,Human,PS-OCT,35639.83,"I55,I65,Hb1,Ha1",50,"OME-Zarr v0.4,nii.gz",2025-12-15,2026-10-10
 LINC,000054,LSM Data of Macaque Sections from PS-OCT/LSM system,Macaque,Light-sheet microscopy,10582.11,MF168,8,"tif,OME-Zarr v0.4",2026-01-21,2026-02-06
 LINC,000055,Mouse #1 LSM test data from PS-OCT/LSM blockface system,Mouse,Unknown,3601.62,"n/a,AG9-AY5d",12,"json,OME-Zarr v0.4",2026-01-30,2026-01-30

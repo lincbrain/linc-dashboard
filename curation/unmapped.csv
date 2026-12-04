@@ -128,8 +128,8 @@ LINC,000051,,1,0.0,1,0,0,dataset_description.json
 LINC,000051,sourcedata/sub-test1,13,0.11,13,0,13,sourcedata/sub-test1/0000000000spool.dat
 LINC,000051,sourcedata/sub-test_oct_multi_slice,7,0.42,7,0,7,sourcedata/sub-test_oct_multi_slice/Slice_012_data.mat
 LINC,000052,,317,5348.62,317,317,317,AI7-EH5m1_594_run1_y1_HR_C2.ome.zarr
-LINC,000052,2026_03_26_Human_Stress_Test,31,895.82,31,31,31,2026_03_26_Human_Stress_Test/testscan0326_sample-slice01_chunk-0001_acq-camera-01.ome.zarr
-LINC,000052,LSM_test_data,6,82.4,6,6,6,LSM_test_data/2025_09_09_MonkeySlice_561channel_561laser_Stitched.ome.zarr
+LINC,000052,2026_03_26_Human_Stress_Test,31,895.82,31,31,0,2026_03_26_Human_Stress_Test/testscan0326_sample-slice01_chunk-0001_acq-camera-01.ome.zarr
+LINC,000052,LSM_test_data,6,82.4,6,6,0,LSM_test_data/2025_09_09_MonkeySlice_561channel_561laser_Stitched.ome.zarr
 LINC,000052,PSOCT_mouse_data,8,1.76,8,8,0,PSOCT_mouse_data/Stacked_3Daxis_rgb.nii.gz
 LINC,000052,tile_data,3195,2281.44,3195,3195,3195,tile_data/Parameters.mat
 LINC,000055,,1,0.0,1,0,0,dataset_description.json
