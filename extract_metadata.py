@@ -762,7 +762,7 @@ def identifier_index(identifiers):
 
 def species_index(identifiers):
     """{identifier_key(label): species} for each identifier of the mapping's subjects with a species, which can be
-    Unknown (e.g. JL1's)."""
+    Unknown (e.g. AG9-AY8's)."""
     index = {}
     for internals, published, *species in identifiers:
         if not species or not species[0]:

@@ -1,7 +1,7 @@
 Archive,Dataset,Name,Species,Modality,Size (GB),Subject,Samples,Extension,First uploaded,Last uploaded
 LINC,000003,Macaque brain sections from the Haber collection,Macaque,"Unknown,Diffusion MRI,Blockface photo,Dark-field microscopy",3670.77,"n/a,MF278,MR243,MR256,MF191,MF275,MN083,MN115,MR252,MF162",177,"json,nii.gz,pial,white,trk,zarr,OME-Zarr v0.4,mat,yml,png,timg,log,tsv,bval,bvec,tif,,jp2,ASC,JPG",2024-03-10,2025-12-18
 LINC,000005,Pilot human brains,Human,"Unknown,Diffusion MRI,HiP-CT,Micro-CT",11426.41,"n/a,I35,Hb0,EXC004,EXC025,S45,Hb1",10,"json,nii.gz,trk,bvals,bvecs,zarr,pdf,mat,fib.gz,trk.gz,png,lta,scene,nii,OME-Zarr v0.4,tiff,tsv",2024-03-26,2025-11-10
-LINC,000006,Human axon EM data,"n/a,Unknown",Unknown,0.14,"n/a,JL1",0,"json,nii.gz,tsv",2024-04-04,2024-04-04
+LINC,000006,Human axon EM data,Human,Unknown,0.14,"n/a,JL1",0,"json,nii.gz,tsv",2024-04-04,2024-04-04
 LINC,000010,Test LSM data,"Unknown,n/a,Human,Macaque",Unknown,454.56,"Unknown,n/a,human,macaque",0,"png,jpg,avi,gif,tiff,mat,json,dat,sifx,ini,OME-Zarr v0.4,bin",2024-11-14,2025-10-28
 LINC,000049,LINC human brains,Human,"Unknown,HiP-CT,Micro-CT",29.51,"n/a,Hb1",3,"json,tsv,OME-Zarr v0.4,tif",2025-10-15,2026-02-26
 LINC,000051,linc-convert CI test data,"n/a,Unknown",Unknown,0.53,"n/a,test1,test",0,"json,dat,mat,zip",2025-05-16,2025-07-22
@@ -16,5 +16,5 @@ DANDI,001278,NIH BRAIN CONNECTS - LINC UM1 - Human Data,Human,"Unknown,Diffusion
 DANDI,001372,NIH BRAIN CONNECTS - LINC UM1 - Macaque Data,Macaque,"Unknown,Diffusion MRI,Blockface photo",68.31,"n/a,M1,M2,M3,M4,Unknown",0,",txt,json,nii.gz,bvals,bvecs,btable,bval,bvec,tsv",2026-03-03,2026-12-03
 DANDI,001411,NIH BRAIN CONNECTS - LINC UM1 - Human Data - Private,Human,"Unknown,HiP-CT,PS-OCT",42508.11,"n/a,Hb1,Hb2,Ha1",34,"json,OME-Zarr v0.5,tsv,nii.gz,nii,zarr,OME-Zarr v0.4",2025-06-10,2026-12-03
 DANDI,001412,NIH BRAIN CONNECTS - LINC UM1 - Macaque + Mouse Data - Scratch,"n/a,Unknown,Macaque,Mouse,Beads","Unknown,PS-OCT,Light-sheet microscopy,HiP-CT",1987293.88,"n/a,Unknown,MF282,M1,M2,AG9AY5E,AG9AY5F,MN131,mouse2025,mouse2026,testscan,HRSCAPEBeads,test-before-m2",531,",md,json,tiff,OME-Zarr v0.4,OME-Zarr,nii.gz,yaml,OME-Zarr v0.5,OME-Zarr v0.6,tsv,mat",2026-03-24,2026-12-04
-DANDI,001769,NIH BRAIN CONNECTS - LINC UM1 - Human Data - Scratch,"n/a,Human,Mouse,Unknown,Macaque","Unknown,HiP-CT,Diffusion MRI,PS-OCT",104233.6,"n/a,Hb1,Ha1,I65,Unknown,M2,misctissue,I55,human10um",42,",json,OME-Zarr v0.4,zarr,mat,nii.gz,bvecs,trk,yaml,OME-Zarr v0.5,txt,prd,csv,nii,OME-Zarr v0.6",2026-03-24,2026-12-04
+DANDI,001769,NIH BRAIN CONNECTS - LINC UM1 - Human Data - Scratch,"n/a,Human,Unknown,Mouse,Macaque","Unknown,HiP-CT,Diffusion MRI,PS-OCT",104233.6,"n/a,Hb1,Ha1,I65,AG9-AY8,Unknown,M2,misctissue,I55,human10um",42,",json,OME-Zarr v0.4,zarr,mat,nii.gz,bvecs,trk,yaml,OME-Zarr v0.5,txt,prd,csv,nii,OME-Zarr v0.6",2026-03-24,2026-12-04
 DANDI,002048,NIH BRAIN CONNECTS - LINC UM1 - Pilot Data,"n/a,Human,Macaque","Unknown,Light-sheet microscopy",0.12,"n/a,PH1,PM1",0,",json,nii.gz",2026-11-04,2026-11-04

@@ -27,11 +27,12 @@ Mappings only replace "Unknown": a file whose name gives its modality or
 subject keeps it. When several mappings match a file, the most specific folder
 wins.
 
-A file's species is its subject's in the identifier mapping (so M2's files are
-`Macaque` wherever they are, and JL1's `Unknown`, as the mapping gives), or else that of the most specific mapping with a
-species (e.g. a whole dataset, for the Haber collection's macaques), or else
-`n/a` for files without a subject (e.g. `dataset_description.json`; "No
-subject" on the dashboard) and `Unknown` for the rest. Species apply after the mappings' subjects, and do not
+A file's species is its subject's in the identifier mapping (so M2's files
+are `Macaque` wherever they are, and AG9-AY8's `Unknown`, as the mapping
+gives), or else that of the most specific mapping with a species (e.g. a whole
+dataset, for its files without a subject), or else `n/a` for files without a
+subject (e.g. `dataset_description.json`; "No subject" on the dashboard) and
+`Unknown` for the rest. Species apply after the mappings' subjects, and do not
 change which files get a mapping's note. `extract_metadata.py` warns about
 species that are not in the identifier mapping (or `Beads`), e.g. `macaque` for
 `Macaque`. The dashboard lists `Beads` after the animals.

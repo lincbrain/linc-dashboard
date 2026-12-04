@@ -61,9 +61,9 @@ DANDI,001412,rawdata/sub-test-before-m2/strips_raw,2517,82149.27,2517,0,2517,raw
 DANDI,001769,,2,0.0,2,0,0,.bidsignore
 DANDI,001769,derivatives/sub-Hb1_sample-lhicp1p1t9_desc-v2bestpctinv,4,3.03,4,0,0,derivatives/sub-Hb1_sample-lhicp1p1t9_desc-v2bestpctinv/sub-Hb1_sample-lhicp1p1t9_desc-input_micr.ome.zarr
 DANDI,001769,derivatives/sub-I65/stitched,44,12998.04,44,0,0,derivatives/sub-I65/stitched/sub-I65_sample-slice002_acq-488.ome.zarr
-DANDI,001769,rawdata/AG9-AY8-178,3,44.45,3,3,0,rawdata/AG9-AY8-178/slice178_run4_A647_y4_z1_HR_info.mat
-DANDI,001769,rawdata/AG9-AY8-178/slice178_run4_A647_y4_z1_HR,56,114.52,56,56,0,rawdata/AG9-AY8-178/slice178_run4_A647_y4_z1_HR/0_import_imagej.txt
-DANDI,001769,rawdata/AG9-AY8-178/slice178_run5_A647_y5_z1_HR,56,114.53,56,56,0,rawdata/AG9-AY8-178/slice178_run5_A647_y5_z1_HR/0_import_imagej.txt
+DANDI,001769,rawdata/AG9-AY8-178,3,44.45,3,0,3,rawdata/AG9-AY8-178/slice178_run4_A647_y4_z1_HR_info.mat
+DANDI,001769,rawdata/AG9-AY8-178/slice178_run4_A647_y4_z1_HR,56,114.52,56,0,56,rawdata/AG9-AY8-178/slice178_run4_A647_y4_z1_HR/0_import_imagej.txt
+DANDI,001769,rawdata/AG9-AY8-178/slice178_run5_A647_y5_z1_HR,56,114.53,56,0,56,rawdata/AG9-AY8-178/slice178_run5_A647_y5_z1_HR/0_import_imagej.txt
 DANDI,001769,rawdata/HG9_Z1_Y1,29,56.89,29,0,0,rawdata/HG9_Z1_Y1/0_import_imagej.txt
 DANDI,001769,rawdata/HG9_Z1_Y2,29,56.89,29,0,0,rawdata/HG9_Z1_Y2/0_import_imagej.txt
 DANDI,001769,rawdata/HG9_Z1_Y3,29,56.89,29,0,0,rawdata/HG9_Z1_Y3/0_import_imagej.txt
@@ -113,7 +113,7 @@ LINC,000005,derivatives/scenes/sub-I74,34,0.83,34,0,0,derivatives/scenes/sub-I74
 LINC,000005,derivatives/structuretensor/sub-S45,1,1678.98,1,0,0,derivatives/structuretensor/sub-S45/sub-S45_sample-capsule_acq-zoom_chunk-03_PC.ome.zarr
 LINC,000005,sourcedata/raw/sub-S45,1,0.0,1,0,0,sourcedata/raw/sub-S45/micr/samples.tsv
 LINC,000006,,2,0.0,2,0,0,dataset_description.json
-LINC,000006,derivatives/sub-JL1,2,0.14,2,0,2,derivatives/sub-JL1/img_em.nii.gz
+LINC,000006,derivatives/sub-JL1,2,0.14,2,0,0,derivatives/sub-JL1/img_em.nii.gz
 LINC,000010,,2,16.44,2,1,1,correg.mat
 LINC,000010,cor_tiffs,25,8.12,25,25,25,cor_tiffs/Composite.png
 LINC,000010,derivatives,6,28.59,6,0,0,derivatives/sub-human_stain-NEFH_FLOU.tiff

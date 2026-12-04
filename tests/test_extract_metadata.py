@@ -355,7 +355,7 @@ IDENTIFIERS_MD = '''# Identifier mapping
 | MF282 (DANDI)<br>CB1-SH3c (Wu Lab)     | Internal only        | Macaque |
 | AG9AY5E                                | Internal only        | Mouse   |
 | Pending                                | M3                   | Macaque |
-| JL1                                    | Internal only        | Unknown |
+| AG9-AY8                                | Internal only        | Unknown |
 '''
 
 
@@ -428,11 +428,11 @@ def test_the_identifier_mapping_wins_over_the_mappings(tmp_path):
 
 
 def test_an_unknown_species_in_the_identifier_mapping_wins_over_the_mappings(tmp_path):
-    df, identifiers = species_files(('LINC', '000006', 'rawdata/sub-JL1/a.zarr', 'JL1'),
-                                    ('LINC', '000006', 'rawdata/sub-M3/b.zarr', 'M3'))
-    text = 'Archive,Dataset,Folder,Modality,Subject,Species,Note\nLINC,000006,,,,Human,\n'
+    df, identifiers = species_files(('DANDI', '001769', 'rawdata/sub-AG9AY8/a.zarr', 'AG9AY8'),
+                                    ('DANDI', '001769', 'rawdata/sub-M3/b.zarr', 'M3'))
+    text = 'Archive,Dataset,Folder,Modality,Subject,Species,Note\nDANDI,001769,,,,Human,\n'
     assert species(tmp_path, df, identifiers, text) == ['Unknown', 'Macaque']
-    assert list(df['Internal identifier']) == ['JL1', 'Pending']
+    assert list(df['Internal identifier']) == ['AG9AY8', 'Pending']
 
 
 def test_the_most_specific_mapping_wins(tmp_path):
