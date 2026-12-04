@@ -31,7 +31,7 @@ import {
   BIDS_STATUSES,
   INVALID_BIDS,
   VALID_BIDS,
-  isPublishedIdentifier,
+  isIdentifier,
   learnIdentifiers,
   subjectLabel,
 } from "./data";
@@ -83,10 +83,13 @@ function SubjectIdentifiers({ file }) {
     <span className={styles.identifiers}>
       <span>
         <span className={styles.identifierLabel}>Published ID:</span>{" "}
-        <span className={isPublishedIdentifier(published) ? undefined : styles.muted}>{published}</span>
+        <span className={isIdentifier(published) ? undefined : styles.muted}>{published}</span>
       </span>
       <span>
-        <span className={styles.identifierLabel}>Internal ID:</span> {file["Internal identifier"]}
+        <span className={styles.identifierLabel}>Internal ID:</span>{" "}
+        <span className={isIdentifier(file["Internal identifier"]) ? undefined : styles.muted}>
+          {file["Internal identifier"]}
+        </span>
       </span>
     </span>
   );

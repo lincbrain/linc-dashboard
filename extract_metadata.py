@@ -56,9 +56,11 @@ UNMAPPED_FOLDER_DEPTH = 3
 
 # Internal and published subject identifiers: the source of https://docs.lincbrain.org/data/identifiers/
 IDENTIFIERS_URL = 'https://raw.githubusercontent.com/lincbrain/linc-docs/main/docs/data/identifiers.md'
-# Published identifiers that are not identifiers
+# Published identifiers that are not identifiers; an internal one can be pending too, e.g. M3's
 PUBLISHED_PENDING = 'pending'
 PUBLISHED_NONE = 'internal only'
+# The internal identifier of subjects whose internal one is pending
+INTERNAL_PENDING = 'Pending'
 
 # Keyed by dataset identifier prefix, e.g. LINC:000003
 ARCHIVES = {
@@ -728,37 +730,44 @@ def parse_identifiers(markdown):
         row = [cell.strip() for cell in line.strip().strip('|').split('|')]
         if len(row) <= max(internal_column, published_column) or not row[published_column]:
             continue
-        # e.g. "NPBB328 (Pilot data)" -> NPBB328
+        # e.g. "NPBB328 (Pilot data)" -> NPBB328, and none for "Pending"
         internals = [re.sub(r'\(.*?\)', '', internal).strip() for internal in re.split(r'<br\s*/?>', row[internal_column])]
-        internals = [internal for internal in internals if identifier_key(internal)]
+        internals = [internal for internal in internals if is_identifier(internal)]
         species = row[species_column] if species_column is not None and species_column < len(row) else ''
-        if internals:
+        if internals or is_identifier(row[published_column]):
             identifiers.append((internals, row[published_column], species))
     return identifiers
+
+
+def is_identifier(label):
+    """Whether a label of the mapping is an identifier, not e.g. "Pending" or "Internal only"."""
+    return bool(identifier_key(label)) and label.lower() not in (PUBLISHED_PENDING, PUBLISHED_NONE)
 
 
 def identifier_index(identifiers):
     """{identifier_key(label): (subject, internal, published)} for each identifier of the mapping's subjects. A
     subject is shown by its published identifier, or else by its first internal one: I80 and Ha1 are Ha1, and
-    CB1-SH2a is MN131."""
+    CB1-SH2a is MN131. M3, whose internal identifier is pending, has INTERNAL_PENDING."""
     index = {}
     for internals, published, *_ in identifiers:
-        assigned = published.lower() not in (PUBLISHED_PENDING, PUBLISHED_NONE)
+        assigned = is_identifier(published)
+        # parse_identifiers keeps rows with an internal identifier or a published one
         subject = published if assigned else internals[0]
         for internal in internals:
             index.setdefault(identifier_key(internal), (subject, internal, published))
         if assigned:
-            index.setdefault(identifier_key(published), (subject, internals[0], published))
+            index.setdefault(identifier_key(published), (subject, internals[0] if internals else INTERNAL_PENDING, published))
     return index
 
 
 def species_index(identifiers):
-    """{identifier_key(label): species} for each identifier of the mapping's subjects with a species."""
+    """{identifier_key(label): species} for each identifier of the mapping's subjects with a species, which can be
+    Unknown (e.g. JL1's)."""
     index = {}
     for internals, published, *species in identifiers:
         if not species or not species[0]:
             continue
-        labels = internals if published.lower() in (PUBLISHED_PENDING, PUBLISHED_NONE) else internals + [published]
+        labels = internals + [published] if is_identifier(published) else internals
         for label in labels:
             index.setdefault(identifier_key(label), species[0])
     return index

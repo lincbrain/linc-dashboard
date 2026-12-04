@@ -29,24 +29,32 @@ export function datasetSortKey(row) {
   return `${ARCHIVE_ORDER.indexOf(archiveOf(row))}:${row.Dataset}`;
 }
 
-// Published identifiers that are not identifiers (PUBLISHED_PENDING and PUBLISHED_NONE in extract_metadata.py)
-const NOT_PUBLISHED = new Set(["pending", "internal only"]);
+// Identifiers in the mapping that are not identifiers (PUBLISHED_PENDING and PUBLISHED_NONE in extract_metadata.py):
+// a published identifier can be pending or internal only, and an internal one pending, e.g. M3's
+const NOT_IDENTIFIERS = new Set(["pending", "internal only"]);
 
-export function isPublishedIdentifier(value) {
-  return Boolean(value) && !NOT_PUBLISHED.has(value.toLowerCase());
+export function isIdentifier(value) {
+  return Boolean(value) && !NOT_IDENTIFIERS.has(value.toLowerCase());
 }
 
-// Subjects in the identifier mapping (https://docs.lincbrain.org/data/identifiers/) with a published
-// identifier -> their internal identifier, e.g. Hb0 -> I58; learned from the CSV rows by learnIdentifiers
+// Subjects in the identifier mapping (https://docs.lincbrain.org/data/identifiers/) with a published and an internal
+// identifier -> their internal identifier, e.g. Hb0 -> I58 (but not M3, whose internal one is pending); learned from
+// the CSV rows by learnIdentifiers
 const internalIds = new Map();
 
 export function learnIdentifiers(row) {
-  if (row.Subject && !internalIds.has(row.Subject) && isPublishedIdentifier(row["Published identifier"])) {
+  if (
+    row.Subject &&
+    !internalIds.has(row.Subject) &&
+    isIdentifier(row["Published identifier"]) &&
+    isIdentifier(row["Internal identifier"])
+  ) {
     internalIds.set(row.Subject, row["Internal identifier"]);
   }
 }
 
-// e.g. I58 for Hb0; undefined for subjects pending, internal only or not in the mapping
+// e.g. I58 for Hb0; undefined for subjects pending, internal only, with a pending internal identifier or not in the
+// mapping
 export function internalIdOf(subject) {
   return internalIds.get(subject);
 }

@@ -354,6 +354,8 @@ IDENTIFIERS_MD = '''# Identifier mapping
 | MN131 (DANDI)<br>CB1-SH2a (Wu Lab)     | Internal only        | Macaque |
 | MF282 (DANDI)<br>CB1-SH3c (Wu Lab)     | Internal only        | Macaque |
 | AG9AY5E                                | Internal only        | Mouse   |
+| Pending                                | M3                   | Macaque |
+| JL1                                    | Internal only        | Unknown |
 '''
 
 
@@ -371,6 +373,14 @@ def species(tmp_path, df, identifiers, text='Archive,Dataset,Folder,Modality,Sub
 
 def test_parse_identifiers_reads_the_species():
     assert em.parse_identifiers(IDENTIFIERS_MD)[:2] == [(['I80'], 'Ha1', 'Human'), (['I35'], 'Pending', 'Human')]
+
+
+def test_a_pending_internal_identifier_is_not_an_identifier():
+    identifiers = em.parse_identifiers(IDENTIFIERS_MD)
+    assert ([], 'M3', 'Macaque') in identifiers
+    index = em.identifier_index(identifiers)
+    assert index['m3'] == ('M3', 'Pending', 'M3') and 'pending' not in index
+    assert em.species_index(identifiers)['m3'] == 'Macaque' and 'pending' not in em.species_index(identifiers)
 
 
 def test_parse_identifiers_without_a_species_column():
@@ -415,6 +425,14 @@ def test_the_identifier_mapping_wins_over_the_mappings(tmp_path):
                                     ('DANDI', '001769', 'rawdata/noahdata/b.zarr', 'misctissue'))
     text = 'Archive,Dataset,Folder,Modality,Subject,Species,Note\nDANDI,001769,,,,Human,\n'
     assert species(tmp_path, df, identifiers, text) == ['Macaque', 'Human']
+
+
+def test_an_unknown_species_in_the_identifier_mapping_wins_over_the_mappings(tmp_path):
+    df, identifiers = species_files(('LINC', '000006', 'rawdata/sub-JL1/a.zarr', 'JL1'),
+                                    ('LINC', '000006', 'rawdata/sub-M3/b.zarr', 'M3'))
+    text = 'Archive,Dataset,Folder,Modality,Subject,Species,Note\nLINC,000006,,,,Human,\n'
+    assert species(tmp_path, df, identifiers, text) == ['Unknown', 'Macaque']
+    assert list(df['Internal identifier']) == ['JL1', 'Pending']
 
 
 def test_the_most_specific_mapping_wins(tmp_path):

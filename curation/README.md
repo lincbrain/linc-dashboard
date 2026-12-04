@@ -20,7 +20,7 @@ One row per folder:
 | `Folder` | Folder within the dataset; the mapping applies to every file under it. It can also be a single file. Empty for the whole dataset. |
 | `Modality` | Modality for the folder's files of unknown modality, e.g. `Light-sheet microscopy` (see `modalities` in `extract_metadata.py`). Optional. |
 | `Subject` | Subject for the folder's files of unknown subject, by either of its identifiers (e.g. `I74` or `Hb1`). Optional. |
-| `Species` | Species for the folder's files whose subject has none in the identifier mapping, e.g. `Macaque`: one of the mapping's (`Human`, `Macaque`, `Mouse`), or `Beads` for samples of beads, e.g. `HRSCAPEBeads`. Optional. |
+| `Species` | Species for the folder's files whose subject is not in the identifier mapping, e.g. `Macaque`: one of the mapping's (`Human`, `Macaque`, `Mouse`), or `Beads` for samples of beads, e.g. `HRSCAPEBeads`. Optional. |
 | `Note` | Shown on the dashboard for the files the mapping changes, e.g. `Needs renaming: add the _SPIM suffix`. Optional. A mapping with a note but no modality or subject adds the note to all of the folder's files. |
 
 Mappings only replace "Unknown": a file whose name gives its modality or
@@ -28,7 +28,7 @@ subject keeps it. When several mappings match a file, the most specific folder
 wins.
 
 A file's species is its subject's in the identifier mapping (so M2's files are
-`Macaque` wherever they are), or else that of the most specific mapping with a
+`Macaque` wherever they are, and JL1's `Unknown`, as the mapping gives), or else that of the most specific mapping with a
 species (e.g. a whole dataset, for the Haber collection's macaques), or else
 `n/a` for files without a subject (e.g. `dataset_description.json`; "No
 subject" on the dashboard) and `Unknown` for the rest. Species apply after the mappings' subjects, and do not
@@ -156,7 +156,8 @@ in the mapping, see [`mappings.csv`](#mappingscsv-edited-by-hand)).
 Each run merges a subject's identifiers into one, so that the dashboard counts,
 lists and filters the subject once on every page: its published identifier, or
 else its first internal one (`I35`, whose published identifier is pending;
-`MN131` for `CB1-SH2a`, which is internal only). Identifiers are compared
+`MN131` for `CB1-SH2a`, which is internal only). A subject whose internal
+identifier is pending, e.g. `M3`, has `Pending` as its internal one. Identifiers are compared
 ignoring case and punctuation (`CB1-SH2a` is `CB1SH2a`), after the mappings in
 `mappings.csv`.
 
