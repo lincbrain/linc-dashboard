@@ -5,9 +5,9 @@ import { MODALITIES, UNKNOWN_MODALITY, compareModalities } from "./modalities";
 import { archiveOf, compareLabels, compareSpecies, datasetId, learnIdentifiers, toNumber } from "./data";
 
 export const OVERVIEW_FILTERS = {
-  Species: { param: "species" },
   Modality: { param: "modality", multi: true },
   Archive: { param: "archive" },
+  Species: { param: "species" },
   Person: { param: "person" },
   Role: { param: "role" }, // "" (any role) or one of ROLES
   Dates: { param: "dates" }, // "" (produced) or "uploaded"

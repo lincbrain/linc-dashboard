@@ -93,7 +93,6 @@ export default function OverviewFilters({
 
   return (
     <FilterPanel count={count} onClear={clear}>
-      <SpeciesFilter species={species} sizes={speciesSizes} value={filters.Species} onChange={update} />
       <MultiSelect
         label="Modality"
         allLabel="All modalities"
@@ -116,6 +115,8 @@ export default function OverviewFilters({
           ))}
         </select>
       </label>
+      {/* After Archive, as after Dataset on the Files page */}
+      <SpeciesFilter species={species} sizes={speciesSizes} value={filters.Species} onChange={update} />
       <DateFilters files={files} filters={filters} onChange={update} />
       <PeopleFilters
         show={showPeople}

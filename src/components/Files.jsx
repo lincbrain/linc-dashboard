@@ -97,13 +97,20 @@ function splitId(id) {
   return { Archive, Dataset };
 }
 
-// Dropdowns; Species, Modality and Archive (and Person and Role, see People.jsx) are shared with the Overview and
-// Datasets pages
+// Dropdowns, in their order; Modality, Archive and Species (and Person and Role, see People.jsx) are shared with the
+// Overview and Datasets pages. The first row has those with `firstRow`, and the second the others, after the search.
 const FILTERS = [
-  { key: "Species", allLabel: "All species", compare: compareSpecies },
-  { key: "Modality", multi: true, allLabel: "All modalities", compare: compareModalities, color: modalityColor },
+  {
+    key: "Modality",
+    firstRow: true,
+    multi: true,
+    allLabel: "All modalities",
+    compare: compareModalities,
+    color: modalityColor,
+  },
   {
     key: "Archive",
+    firstRow: true,
     allLabel: "All archives",
     format: (archive) => ARCHIVES[archive]?.host ?? archive,
     compare: compareArchives,
@@ -117,6 +124,7 @@ const FILTERS = [
     allLabel: "All datasets",
     compare: (a, b) => compareLabels(datasetSortKey(splitId(a)), datasetSortKey(splitId(b))),
   },
+  { key: "Species", allLabel: "All species", compare: compareSpecies },
   {
     key: "Subject",
     param: "subject",
@@ -138,7 +146,9 @@ const FILTERS = [
   },
 ];
 
-const SHARED_FILTERS = FILTERS.filter(({ key }) => key in OVERVIEW_FILTERS);
+const FIRST_ROW_FILTERS = FILTERS.filter(({ firstRow }) => firstRow);
+const SECOND_ROW_FILTERS = FILTERS.filter(({ firstRow }) => !firstRow);
+// Only on this page
 const FILE_FILTERS = FILTERS.filter(({ key }) => !(key in OVERVIEW_FILTERS));
 
 const FILTER_SCHEMA = {
@@ -399,7 +409,7 @@ function FilesTable({ rows, csvUrl }) {
     <>
       <FilterPanel count={filterCount} onClear={clearFilters} className={filterStyles.rows}>
         <div className={filterStyles.row}>
-          {SHARED_FILTERS.map(renderDropdown)}
+          {FIRST_ROW_FILTERS.map(renderDropdown)}
           <DateFilters files={files} filters={filters} onChange={changeFilters} />
           <PeopleFilters
             show={showPeople}
@@ -420,7 +430,7 @@ function FilesTable({ rows, csvUrl }) {
               onChange={(event) => changeFilters({ Query: event.target.value })}
             />
           </label>
-          {FILE_FILTERS.map(renderDropdown)}
+          {SECOND_ROW_FILTERS.map(renderDropdown)}
         </div>
       </FilterPanel>
 
