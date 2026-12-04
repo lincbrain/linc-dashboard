@@ -30,8 +30,8 @@ wins.
 A file's species is its subject's in the identifier mapping (so M2's files are
 `Macaque` wherever they are), or else that of the most specific mapping with a
 species (e.g. a whole dataset, for the Haber collection's macaques), or else
-`n/a` for files without a subject (e.g. `dataset_description.json`) and
-`Unknown` for the rest. Species apply after the mappings' subjects, and do not
+`n/a` for files without a subject (e.g. `dataset_description.json`; "No
+subject" on the dashboard) and `Unknown` for the rest. Species apply after the mappings' subjects, and do not
 change which files get a mapping's note. `extract_metadata.py` warns about
 species that are not in the identifier mapping (or `Beads`), e.g. `macaque` for
 `Macaque`. The dashboard lists `Beads` after the animals.

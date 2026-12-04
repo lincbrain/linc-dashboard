@@ -16,6 +16,7 @@ import {
   countOf,
   compareLabels,
   compareSpecies,
+  speciesLabel,
   ARCHIVES,
   ASSETS_CSV,
   archiveOf,
@@ -124,7 +125,7 @@ const FILTERS = [
     allLabel: "All datasets",
     compare: (a, b) => compareLabels(datasetSortKey(splitId(a)), datasetSortKey(splitId(b))),
   },
-  { key: "Species", allLabel: "All species", compare: compareSpecies },
+  { key: "Species", allLabel: "All species", format: speciesLabel, compare: compareSpecies },
   {
     key: "Subject",
     param: "subject",

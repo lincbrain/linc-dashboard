@@ -162,6 +162,14 @@ export function compareLabels(a, b) {
 // Species that are not animals (NOT_ANIMALS in extract_metadata.py)
 const NOT_ANIMALS = ["Beads"];
 
+// The species of files without a subject, e.g. dataset_description.json in a dataset of several species
+const NO_SUBJECT = "n/a";
+
+// e.g. "No subject" for n/a, which the CSVs and URLs keep
+export function speciesLabel(species) {
+  return species === NO_SUBJECT ? "No subject" : species;
+}
+
 // The animals (Human, Macaque, Mouse), then Beads, then Unknown and n/a
 export function compareSpecies(a, b) {
   const rank = (species) => (TRAILING_VALUES.includes(species) ? 2 : NOT_ANIMALS.includes(species) ? 1 : 0);

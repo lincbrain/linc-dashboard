@@ -5,7 +5,7 @@ import Segmented from "./Segmented";
 import { PeopleFilters } from "./People";
 import { countFilters, emptyFilters } from "./useUrlFilters";
 import { modalityColor } from "./modalities";
-import { ARCHIVES, formatBytes } from "./data";
+import { ARCHIVES, formatBytes, speciesLabel } from "./data";
 import { OVERVIEW_FILTERS, basisOf } from "./overview";
 import styles from "./Filters.module.css";
 
@@ -63,10 +63,10 @@ function SpeciesFilter({ species, sizes, value, onChange }) {
       <span>Species</span>
       <select value={value} onChange={(event) => onChange({ Species: event.target.value })}>
         <option value="">All species</option>
-        {extra && <option value={value}>{value} (0 B)</option>}
+        {extra && <option value={value}>{speciesLabel(value)} (0 B)</option>}
         {species.map((name) => (
           <option key={name} value={name}>
-            {name} ({formatBytes(sizes.get(name) ?? 0)})
+            {speciesLabel(name)} ({formatBytes(sizes.get(name) ?? 0)})
           </option>
         ))}
       </select>
