@@ -96,8 +96,10 @@ function splitId(id) {
   return { Archive, Dataset };
 }
 
-// Dropdowns; Modality and Archive (and Person and Role, see People.jsx) are shared with the Overview and Datasets pages
+// Dropdowns; Species, Modality and Archive (and Person and Role, see People.jsx) are shared with the Overview and
+// Datasets pages
 const FILTERS = [
+  { key: "Species", allLabel: "All species" },
   { key: "Modality", multi: true, allLabel: "All modalities", compare: compareModalities, color: modalityColor },
   {
     key: "Archive",
@@ -257,6 +259,7 @@ function prepareFiles(rows) {
           file.Subject,
           file["Internal identifier"],
           file["Published identifier"],
+          file.Species,
           file.Modality,
           file.Path,
           file.Extension,

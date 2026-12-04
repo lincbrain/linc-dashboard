@@ -54,11 +54,33 @@ export function DateFilters({ files, filters, onChange }) {
   );
 }
 
+// All species, or one; the Files page has its own dropdown, with the same URL parameter
+function SpeciesFilter({ species, sizes, value, onChange }) {
+  // e.g. from a link
+  const extra = value && !species.includes(value);
+  return (
+    <label className={styles.filter}>
+      <span>Species</span>
+      <select value={value} onChange={(event) => onChange({ Species: event.target.value })}>
+        <option value="">All species</option>
+        {extra && <option value={value}>{value} (0 B)</option>}
+        {species.map((name) => (
+          <option key={name} value={name}>
+            {name} ({formatBytes(sizes.get(name) ?? 0)})
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export default function OverviewFilters({
   files,
   filters,
   setFilters,
+  species,
   modalities,
+  speciesSizes,
   modalitySizes,
   archiveSizes,
   personSizes,
@@ -71,6 +93,7 @@ export default function OverviewFilters({
 
   return (
     <FilterPanel count={count} onClear={clear}>
+      <SpeciesFilter species={species} sizes={speciesSizes} value={filters.Species} onChange={update} />
       <MultiSelect
         label="Modality"
         allLabel="All modalities"

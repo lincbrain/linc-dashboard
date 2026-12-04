@@ -5,6 +5,7 @@ import { MODALITIES, UNKNOWN_MODALITY, compareModalities } from "./modalities";
 import { archiveOf, compareLabels, datasetId, learnIdentifiers, toNumber } from "./data";
 
 export const OVERVIEW_FILTERS = {
+  Species: { param: "species" },
   Modality: { param: "modality", multi: true },
   Archive: { param: "archive" },
   Person: { param: "person" },
@@ -130,6 +131,8 @@ function prepareFiles(rows) {
         Dataset: row.Dataset,
         DatasetId: datasetId(row),
         Subject: row.Subject || "Unknown",
+        // From the identifier mapping (https://docs.lincbrain.org/data/identifiers/), or curated by folder
+        Species: row.Species || "Unknown",
         Sample: row.Sample || "",
         Modality: row.Modality || UNKNOWN_MODALITY,
         Extension: row.Extension || "",
@@ -149,25 +152,30 @@ export function addTo(map, key, value) {
   map.set(key, (map.get(key) ?? 0) + value);
 }
 
-// The files within the filters, and each Modality, Archive, Person and Role option's size within the other filters
+// The files within the filters, and each Species, Modality, Archive, Person and Role option's size within the other
+// filters
 function filterFiles(files, filters, basis) {
   const modalities = new Set(filters.Modality);
   const filtered = [];
+  const speciesSizes = new Map();
   const modalitySizes = new Map();
   const archiveSizes = new Map();
   const personSizes = new Map();
   const roleSizes = new Map();
   for (const file of files) {
     if (!inMonthRange(file, filters, basis)) continue;
+    const inSpecies = !filters.Species || file.Species === filters.Species;
     const inModality = !modalities.size || modalities.has(file.Modality);
     const inArchive = !filters.Archive || file.Archive === filters.Archive;
     const inPeople = matchesPeople(file, filters);
+    if (inModality && inArchive && inPeople) addTo(speciesSizes, file.Species, file.size);
+    if (!inSpecies) continue;
     if (inArchive && inPeople) addTo(modalitySizes, file.Modality, file.size);
     if (inModality && inPeople) addTo(archiveSizes, file.Archive, file.size);
     if (inModality && inArchive) addPeopleSizes(file, filters, personSizes, roleSizes);
     if (inModality && inArchive && inPeople) filtered.push(file);
   }
-  return { filtered, modalitySizes, archiveSizes, personSizes, roleSizes };
+  return { filtered, speciesSizes, modalitySizes, archiveSizes, personSizes, roleSizes };
 }
 
 // Each modality's subjects
@@ -183,7 +191,7 @@ export function useOverview(rows) {
   const deferred = useDeferredValue(filters);
   const files = prepareFiles(rows);
   const basis = basisOf(deferred);
-  const { filtered, modalitySizes, archiveSizes, personSizes, roleSizes } = useMemo(
+  const { filtered, speciesSizes, modalitySizes, archiveSizes, personSizes, roleSizes } = useMemo(
     () => filterFiles(files, deferred, basis),
     [files, deferred, basis],
   );
@@ -191,6 +199,8 @@ export function useOverview(rows) {
     () => [...new Set([...MODALITIES.map((m) => m.name), ...files.map((file) => file.Modality)])].sort(compareModalities),
     [files],
   );
+  // e.g. Human, Macaque, Mouse, then Unknown and n/a (files without a subject)
+  const species = useMemo(() => [...new Set(files.map((file) => file.Species))].sort(compareLabels), [files]);
   const showPeople = useMemo(() => hasPeople(files), [files]);
   const scope = useMemo(
     () => (deferred.Modality.length ? [...deferred.Modality].sort(compareModalities) : modalities),
@@ -204,8 +214,10 @@ export function useOverview(rows) {
     files,
     filtered,
     basis,
+    species,
     modalities,
     scope,
+    speciesSizes,
     modalitySizes,
     archiveSizes,
     personSizes,
