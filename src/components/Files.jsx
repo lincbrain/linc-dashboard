@@ -15,6 +15,10 @@ import {
   formatNumber,
   countOf,
   compareLabels,
+  compareSpecies,
+  speciesLabel,
+  speciesSortKey,
+  SPECIES_DESCRIPTION,
   ARCHIVES,
   ASSETS_CSV,
   archiveOf,
@@ -29,7 +33,7 @@ import {
   BIDS_STATUSES,
   INVALID_BIDS,
   VALID_BIDS,
-  isPublishedIdentifier,
+  isIdentifier,
   learnIdentifiers,
   subjectLabel,
 } from "./data";
@@ -81,10 +85,13 @@ function SubjectIdentifiers({ file }) {
     <span className={styles.identifiers}>
       <span>
         <span className={styles.identifierLabel}>Published ID:</span>{" "}
-        <span className={isPublishedIdentifier(published) ? undefined : styles.muted}>{published}</span>
+        <span className={isIdentifier(published) ? undefined : styles.muted}>{published}</span>
       </span>
       <span>
-        <span className={styles.identifierLabel}>Internal ID:</span> {file["Internal identifier"]}
+        <span className={styles.identifierLabel}>Internal ID:</span>{" "}
+        <span className={isIdentifier(file["Internal identifier"]) ? undefined : styles.muted}>
+          {file["Internal identifier"]}
+        </span>
       </span>
     </span>
   );
@@ -96,11 +103,20 @@ function splitId(id) {
   return { Archive, Dataset };
 }
 
-// Dropdowns; Modality and Archive (and Person and Role, see People.jsx) are shared with the Overview and Datasets pages
+// Dropdowns, in their order; Modality, Archive and Species (and Person and Role, see People.jsx) are shared with the
+// Overview and Datasets pages. The first row has those with `firstRow`, and the second the others, after the search.
 const FILTERS = [
-  { key: "Modality", multi: true, allLabel: "All modalities", compare: compareModalities, color: modalityColor },
+  {
+    key: "Modality",
+    firstRow: true,
+    multi: true,
+    allLabel: "All modalities",
+    compare: compareModalities,
+    color: modalityColor,
+  },
   {
     key: "Archive",
+    firstRow: true,
     allLabel: "All archives",
     format: (archive) => ARCHIVES[archive]?.host ?? archive,
     compare: compareArchives,
@@ -114,6 +130,7 @@ const FILTERS = [
     allLabel: "All datasets",
     compare: (a, b) => compareLabels(datasetSortKey(splitId(a)), datasetSortKey(splitId(b))),
   },
+  { key: "Species", allLabel: "All species", format: speciesLabel, compare: compareSpecies },
   {
     key: "Subject",
     param: "subject",
@@ -135,7 +152,9 @@ const FILTERS = [
   },
 ];
 
-const SHARED_FILTERS = FILTERS.filter(({ key }) => key in OVERVIEW_FILTERS);
+const FIRST_ROW_FILTERS = FILTERS.filter(({ firstRow }) => firstRow);
+const SECOND_ROW_FILTERS = FILTERS.filter(({ firstRow }) => !firstRow);
+// Only on this page
 const FILE_FILTERS = FILTERS.filter(({ key }) => !(key in OVERVIEW_FILTERS));
 
 const FILTER_SCHEMA = {
@@ -159,6 +178,14 @@ const COLUMNS = [
     nowrap: true,
     sortValue: (row) => subjectLabel(row.Subject),
     render: (row) => <SubjectIdentifiers file={row} />,
+  },
+  {
+    key: "Species",
+    label: "Species",
+    description: `The subject's species. ${SPECIES_DESCRIPTION}`,
+    nowrap: true,
+    sortValue: (row) => speciesSortKey(row.Species),
+    render: (row) => speciesLabel(row.Species),
   },
   {
     key: "Sample",
@@ -257,6 +284,7 @@ function prepareFiles(rows) {
           file.Subject,
           file["Internal identifier"],
           file["Published identifier"],
+          file.Species,
           file.Modality,
           file.Path,
           file.Extension,
@@ -395,7 +423,7 @@ function FilesTable({ rows, csvUrl }) {
     <>
       <FilterPanel count={filterCount} onClear={clearFilters} className={filterStyles.rows}>
         <div className={filterStyles.row}>
-          {SHARED_FILTERS.map(renderDropdown)}
+          {FIRST_ROW_FILTERS.map(renderDropdown)}
           <DateFilters files={files} filters={filters} onChange={changeFilters} />
           <PeopleFilters
             show={showPeople}
@@ -416,7 +444,7 @@ function FilesTable({ rows, csvUrl }) {
               onChange={(event) => changeFilters({ Query: event.target.value })}
             />
           </label>
-          {FILE_FILTERS.map(renderDropdown)}
+          {SECOND_ROW_FILTERS.map(renderDropdown)}
         </div>
       </FilterPanel>
 

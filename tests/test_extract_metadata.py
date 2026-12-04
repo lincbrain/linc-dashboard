@@ -1,4 +1,4 @@
-"""Tests of extract_metadata.py: curation/people.csv, mappings and modalities. Run with: pytest"""
+"""Tests of extract_metadata.py: curation/people.csv, mappings, modalities and species. Run with: pytest"""
 import csv
 import io
 import random
@@ -340,3 +340,155 @@ def test_a_mapping_folder_can_be_a_single_file(tmp_path):
     out = em.apply_mappings(FILES, em.load_mappings(mappings))
     assert list(out.index[out.Note == 'Remove']) == [8]
     assert list(out.index[out.Modality == 'Diffusion MRI']) == [4, 9]  # 4 already was
+
+
+# -- species -------------------------------------------------------------------------------------------------------
+
+IDENTIFIERS_MD = '''# Identifier mapping
+
+| Internal Identifier                    | Published Identifier | Species |
+| -------------------------------------- | -------------------- | ------- |
+| I80                                    | Ha1                  | Human   |
+| I35                                    | Pending              | Human   |
+| MF284                                  | M2                   | Macaque |
+| MN131 (DANDI)<br>CB1-SH2a (Wu Lab)     | Internal only        | Macaque |
+| MF282 (DANDI)<br>CB1-SH3c (Wu Lab)     | Internal only        | Macaque |
+| AG9AY5E                                | Internal only        | Mouse   |
+| Pending                                | M3                   | Macaque |
+| AG9-AY8                                | Internal only        | Unknown |
+'''
+
+
+def species_files(*rows):
+    """Files from (archive, dataset, path, subject) tuples, after the identifier mapping."""
+    df = files(*[(archive, dataset, path, subject, '', 'Unknown', '') for archive, dataset, path, subject in rows])
+    identifiers = em.parse_identifiers(IDENTIFIERS_MD)
+    return em.apply_identifiers(df, em.identifier_index(identifiers)), identifiers
+
+
+def species(tmp_path, df, identifiers, text='Archive,Dataset,Folder,Modality,Subject,Species,Note\n'):
+    mappings = em.load_mappings(write(tmp_path, text, 'mappings.csv'))
+    return list(em.apply_species(df, em.species_index(identifiers), mappings)['Species'])
+
+
+def test_parse_identifiers_reads_the_species():
+    assert em.parse_identifiers(IDENTIFIERS_MD)[:2] == [(['I80'], 'Ha1', 'Human'), (['I35'], 'Pending', 'Human')]
+
+
+def test_a_pending_internal_identifier_is_not_an_identifier():
+    identifiers = em.parse_identifiers(IDENTIFIERS_MD)
+    assert ([], 'M3', 'Macaque') in identifiers
+    index = em.identifier_index(identifiers)
+    assert index['m3'] == ('M3', 'Pending', 'M3') and 'pending' not in index
+    assert em.species_index(identifiers)['m3'] == 'Macaque' and 'pending' not in em.species_index(identifiers)
+
+
+def test_parse_identifiers_without_a_species_column():
+    markdown = '| Internal identifier | Published identifier |\n| --- | --- |\n| I80 | Ha1 |\n'
+    assert em.parse_identifiers(markdown) == [(['I80'], 'Ha1', '')]
+    assert em.species_index(em.parse_identifiers(markdown)) == {}
+
+
+def test_species_of_subjects_named_with_either_identifier(tmp_path):
+    df, identifiers = species_files(
+        ('DANDI', '001278', 'rawdata/sub-I80/a.zarr', 'I80'),
+        ('DANDI', '001278', 'rawdata/sub-Ha1/b.zarr', 'Ha1'),
+        ('LINC', '000005', 'rawdata/sub-I35/c.zarr', 'I35'),
+        ('DANDI', '001412', 'rawdata/sub-CB1SH2a/d.zarr', 'CB1SH2a'),
+        ('DANDI', '001412', 'rawdata/sub-AG9AY5E/e.zarr', 'AG9AY5E'),
+        ('DANDI', '001412', 'rawdata/sub-MF284/f.zarr', 'MF284'),
+    )
+    assert species(tmp_path, df, identifiers) == ['Human', 'Human', 'Human', 'Macaque', 'Mouse', 'Macaque']
+
+
+def test_mappings_give_the_species_of_other_files(tmp_path):
+    df, identifiers = species_files(
+        ('LINC', '000003', 'rawdata/sub-MR256/a.tif', 'MR256'),
+        ('LINC', '000003', 'dataset_description.json', 'n/a'),
+        ('DANDI', '001412', 'rawdata/sub-mouse2025/b.zarr', 'mouse2025'),
+        ('DANDI', '001412', 'rawdata/sub-mouse2025.zarr', 'mouse2025'),
+        ('DANDI', '001412', 'rawdata/sub-testscan/c.zarr', 'testscan'),
+        ('DANDI', '001412', 'dataset_description.json', 'n/a'),
+        ('DANDI', '001412', 'derivatives/james/d.zarr', 'Unknown'),
+    )
+    text = ('Archive,Dataset,Folder,Modality,Subject,Species,Note\n'
+            'LINC,000003,,,,Macaque,\n'
+            'DANDI,001412,rawdata/sub-mouse2025,,,Mouse,\n')
+    # Not sub-mouse2025.zarr, beside the folder
+    assert species(tmp_path, df, identifiers, text) == ['Macaque', 'Macaque', 'Mouse', 'Unknown', 'Unknown', 'n/a',
+                                                        'Unknown']
+
+
+def test_the_identifier_mapping_wins_over_the_mappings(tmp_path):
+    # e.g. M2's file in the human scratch dataset
+    df, identifiers = species_files(('DANDI', '001769', 'rawdata/noahdata/sub-MF284_a.zarr', 'MF284'),
+                                    ('DANDI', '001769', 'rawdata/noahdata/b.zarr', 'misctissue'))
+    text = 'Archive,Dataset,Folder,Modality,Subject,Species,Note\nDANDI,001769,,,,Human,\n'
+    assert species(tmp_path, df, identifiers, text) == ['Macaque', 'Human']
+
+
+def test_an_unknown_species_in_the_identifier_mapping_wins_over_the_mappings(tmp_path):
+    df, identifiers = species_files(('DANDI', '001769', 'rawdata/sub-AG9AY8/a.zarr', 'AG9AY8'),
+                                    ('DANDI', '001769', 'rawdata/sub-M3/b.zarr', 'M3'))
+    text = 'Archive,Dataset,Folder,Modality,Subject,Species,Note\nDANDI,001769,,,,Human,\n'
+    assert species(tmp_path, df, identifiers, text) == ['Unknown', 'Macaque']
+    assert list(df['Internal identifier']) == ['AG9AY8', 'Pending']
+
+
+def test_the_most_specific_mapping_wins(tmp_path):
+    df, identifiers = species_files(('DANDI', '001769', 'rawdata/MouseBrainTest/a.zarr', 'Unknown'),
+                                    ('DANDI', '001769', 'rawdata/b.zarr', 'Unknown'))
+    text = ('Archive,Dataset,Folder,Modality,Subject,Species,Note\n'
+            'DANDI,001769,,,,Human,\n'
+            'DANDI,001769,rawdata/MouseBrainTest,,,Mouse,\n')
+    assert species(tmp_path, df, identifiers, text) == ['Mouse', 'Human']
+
+
+def test_a_species_only_mapping_leaves_modalities_subjects_and_notes_alone(tmp_path):
+    mappings = em.load_mappings(write(tmp_path, 'Archive,Dataset,Folder,Modality,Subject,Species,Note\n'
+                                                'LINC,000003,,,,Macaque,\n', 'mappings.csv'))
+    out = em.apply_mappings(FILES, mappings)
+    assert out.equals(FILES)
+
+
+def test_mappings_without_a_species_column(tmp_path):
+    df, identifiers = species_files(('LINC', '000003', 'rawdata/sub-MR256/a.tif', 'MR256'),
+                                    ('DANDI', '001278', 'rawdata/sub-I80/a.zarr', 'I80'))
+    assert species(tmp_path, df, identifiers, 'Archive,Dataset,Folder,Modality,Subject,Note\n') == ['Unknown', 'Human']
+
+
+def test_a_species_not_in_the_identifier_mapping_is_warned_about(tmp_path, capsys):
+    df, identifiers = species_files(('LINC', '000003', 'rawdata/sub-MR256/a.tif', 'MR256'))
+    text = 'Archive,Dataset,Folder,Modality,Subject,Species,Note\nLINC,000003,rawdata,,,macaque,\n'
+    assert species(tmp_path, df, identifiers, text) == ['macaque']
+    assert "species 'macaque' for LINC:000003/rawdata is not one of the identifier mapping's" in capsys.readouterr().out
+
+
+def test_a_mapping_s_subject_by_another_lab_s_identifier_gets_its_species(tmp_path):
+    # CB1-SH3c is the Wu Lab's identifier for MF282
+    identifiers = em.parse_identifiers(IDENTIFIERS_MD)
+    df = files(('DANDI', '001412', 'derivatives/james/stitched/CB1_SH3c_CH2.ome.zarr', 'Unknown', '', 'Unknown', ''))
+    text = ('Archive,Dataset,Folder,Modality,Subject,Species,Note\n'
+            'DANDI,001412,derivatives/james/stitched/CB1_SH3c_CH2.ome.zarr,,CB1-SH3c,,\n')
+    mappings = em.load_mappings(write(tmp_path, text, 'mappings.csv'))
+    df = em.apply_identifiers(em.apply_mappings(df, mappings), em.identifier_index(identifiers))
+    out = em.apply_species(df, em.species_index(identifiers), mappings)
+    assert out.loc[0, ['Subject', 'Internal identifier', 'Species', 'Note']].tolist() == ['MF282', 'CB1-SH3c', 'Macaque', '']
+
+
+def test_beads_are_not_warned_about(tmp_path, capsys):
+    df, identifiers = species_files(('DANDI', '001412', 'rawdata/sub-HRSCAPEBeads/a.ome.zarr', 'HRSCAPEBeads'))
+    text = 'Archive,Dataset,Folder,Modality,Subject,Species,Note\nDANDI,001412,rawdata/sub-HRSCAPEBeads,,,Beads,\n'
+    assert species(tmp_path, df, identifiers, text) == ['Beads']
+    assert 'warning' not in capsys.readouterr().out
+
+
+def test_datasets_and_unmapped_folders_count_species():
+    df, identifiers = species_files(('LINC', '000003', 'rawdata/sub-MR256/a.tif', 'MR256'),
+                                    ('LINC', '000003', 'rawdata/sub-MF284/b.tif', 'MF284'))
+    df = em.apply_species(df, em.species_index(identifiers), [])
+    names = pd.DataFrame([{'Archive': 'LINC', 'Dataset': '000003', 'Name': 'Macaques'}])
+    df = df.assign(**{'Modality': 'Light-sheet microscopy', 'Size (bytes)': 1, 'Uploaded': '2025-01-01'})
+    assert em.summarize_datasets(df, names).loc[0, 'Species'] == 'Unknown,Macaque'
+    unmapped = em.summarize_unmapped(df)
+    assert list(unmapped['Folder']) == ['rawdata/sub-MR256'] and list(unmapped['Unknown species']) == [1]

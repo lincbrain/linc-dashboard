@@ -1,10 +1,13 @@
 # Curation
 
 `extract_metadata.py` works out each file's modality, subject and tissue
-sample from its name (BIDS entities and suffixes). When a name does not give
-the modality or subject, they are "Unknown". These files map such files to
-curated values, merge samples whose label is spelled several ways, and list
-the people who worked on the files, which file names do not give.
+sample from its name (BIDS entities and suffixes), and its species from its
+subject. When a name does not give the modality or subject, they are
+"Unknown". These files map such files to curated values, give the species of
+subjects that are not in the [identifier
+mapping](#internal-and-published-identifiers), merge samples whose label is
+spelled several ways, and list the people who worked on the files, which file
+names do not give.
 
 ## `mappings.csv` (edited by hand)
 
@@ -17,11 +20,22 @@ One row per folder:
 | `Folder` | Folder within the dataset; the mapping applies to every file under it. It can also be a single file. Empty for the whole dataset. |
 | `Modality` | Modality for the folder's files of unknown modality, e.g. `Light-sheet microscopy` (see `modalities` in `extract_metadata.py`). Optional. |
 | `Subject` | Subject for the folder's files of unknown subject, by either of its identifiers (e.g. `I74` or `Hb1`). Optional. |
+| `Species` | Species for the folder's files whose subject is not in the identifier mapping, e.g. `Macaque`: one of the mapping's (`Human`, `Macaque`, `Mouse`), or `Beads` for samples of beads, e.g. `HRSCAPEBeads`. Optional. |
 | `Note` | Shown on the dashboard for the files the mapping changes, e.g. `Needs renaming: add the _SPIM suffix`. Optional. A mapping with a note but no modality or subject adds the note to all of the folder's files. |
 
 Mappings only replace "Unknown": a file whose name gives its modality or
 subject keeps it. When several mappings match a file, the most specific folder
 wins.
+
+A file's species is its subject's in the identifier mapping (so M2's files
+are `Macaque` wherever they are, and AG9-AY8's `Unknown`, as the mapping
+gives), or else that of the most specific mapping with a species (e.g. a whole
+dataset, for its files without a subject), or else `n/a` for files without a
+subject (e.g. `dataset_description.json`; "No subject" on the dashboard) and
+`Unknown` for the rest. Species apply after the mappings' subjects, and do not
+change which files get a mapping's note. `extract_metadata.py` warns about
+species that are not in the identifier mapping (or `Beads`), e.g. `macaque` for
+`Macaque`. The dashboard lists `Beads` after the animals.
 
 `extract_metadata.py` also adds notes itself, and a file can have several
 (separated by `; `):
@@ -126,21 +140,25 @@ is out of order.
 ## `unmapped.csv` (generated)
 
 Written by each run of `extract_metadata.py`: the folders (up to three levels
-deep) that still have files of unknown modality or subject, with the number of
-such files, their size and an example. Use it to find folders to add to
-`mappings.csv`.
+deep) that still have files of unknown modality, subject or species, with the
+number of such files, their size and an example. Use it to find folders to add
+to `mappings.csv`.
 
 ## Internal and published identifiers
 
 Subjects can be named with an internal identifier (e.g. `I80`) or a published
 one (e.g. `Ha1`). The [identifier
 mapping](https://docs.lincbrain.org/data/identifiers/) in the LINC Docs gives
-both; `extract_metadata.py` reads it on each run, so edit it there.
+both, and each subject's species; `extract_metadata.py` reads it on each run,
+so edit it there. The dashboard can be filtered by species, and the
+`Species` column of `lincbrain_assets.csv` gives each file's (for subjects not
+in the mapping, see [`mappings.csv`](#mappingscsv-edited-by-hand)).
 
 Each run merges a subject's identifiers into one, so that the dashboard counts,
 lists and filters the subject once on every page: its published identifier, or
 else its first internal one (`I35`, whose published identifier is pending;
-`MN131` for `CB1-SH2a`, which is internal only). Identifiers are compared
+`MN131` for `CB1-SH2a`, which is internal only). A subject whose internal
+identifier is pending, e.g. `M3`, has `Pending` as its internal one. Identifiers are compared
 ignoring case and punctuation (`CB1-SH2a` is `CB1SH2a`), after the mappings in
 `mappings.csv`.
 

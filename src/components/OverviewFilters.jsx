@@ -5,7 +5,7 @@ import Segmented from "./Segmented";
 import { PeopleFilters } from "./People";
 import { countFilters, emptyFilters } from "./useUrlFilters";
 import { modalityColor } from "./modalities";
-import { ARCHIVES, formatBytes } from "./data";
+import { ARCHIVES, formatBytes, speciesLabel } from "./data";
 import { OVERVIEW_FILTERS, basisOf } from "./overview";
 import styles from "./Filters.module.css";
 
@@ -54,11 +54,33 @@ export function DateFilters({ files, filters, onChange }) {
   );
 }
 
+// All species, or one; the Files page has its own dropdown, with the same URL parameter
+function SpeciesFilter({ species, sizes, value, onChange }) {
+  // e.g. from a link
+  const extra = value && !species.includes(value);
+  return (
+    <label className={styles.filter}>
+      <span>Species</span>
+      <select value={value} onChange={(event) => onChange({ Species: event.target.value })}>
+        <option value="">All species</option>
+        {extra && <option value={value}>{speciesLabel(value)} (0 B)</option>}
+        {species.map((name) => (
+          <option key={name} value={name}>
+            {speciesLabel(name)} ({formatBytes(sizes.get(name) ?? 0)})
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export default function OverviewFilters({
   files,
   filters,
   setFilters,
+  species,
   modalities,
+  speciesSizes,
   modalitySizes,
   archiveSizes,
   personSizes,
@@ -93,6 +115,8 @@ export default function OverviewFilters({
           ))}
         </select>
       </label>
+      {/* After Archive, as after Dataset on the Files page */}
+      <SpeciesFilter species={species} sizes={speciesSizes} value={filters.Species} onChange={update} />
       <DateFilters files={files} filters={filters} onChange={update} />
       <PeopleFilters
         show={showPeople}

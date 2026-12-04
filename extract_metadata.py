@@ -43,6 +43,9 @@ BIDS_NOT_VALIDATED = 'Not validated'
 
 UNKNOWN = 'Unknown'
 NOT_APPLICABLE = 'n/a'
+# Species that curation/mappings.csv can give besides the identifier mapping's: samples that are not of an animal,
+# e.g. HRSCAPEBeads (the dashboard lists them after the animals: NOT_ANIMALS in data.js)
+NOT_ANIMALS = ('Beads',)
 
 # See curation/README.md
 MAPPINGS_CSV = './curation/mappings.csv'
@@ -53,9 +56,11 @@ UNMAPPED_FOLDER_DEPTH = 3
 
 # Internal and published subject identifiers: the source of https://docs.lincbrain.org/data/identifiers/
 IDENTIFIERS_URL = 'https://raw.githubusercontent.com/lincbrain/linc-docs/main/docs/data/identifiers.md'
-# Published identifiers that are not identifiers
+# Published identifiers that are not identifiers; an internal one can be pending too, e.g. M3's
 PUBLISHED_PENDING = 'pending'
 PUBLISHED_NONE = 'internal only'
+# The internal identifier of subjects whose internal one is pending
+INTERNAL_PENDING = 'Pending'
 
 # Keyed by dataset identifier prefix, e.g. LINC:000003
 ARCHIVES = {
@@ -566,6 +571,8 @@ def extract_assets(archive, client, config, cache=None):
                 # The subject's, from the identifier mapping
                 "Internal identifier": '',
                 "Published identifier": '',
+                # From the identifier mapping, or else the mappings (see apply_species)
+                "Species": '',
                 "Sample": parse_sample(asset['path']),
                 "Stain": parse_stain(asset['path']),
                 "Modality": parse_modality(asset['path']),
@@ -623,7 +630,8 @@ def count_samples(keys):
 def summarize_datasets(df, df_names):
     df_datasets = (df.assign(_sample=sample_keys(df))
                      .groupby(['Archive', 'Dataset'], sort=False)
-                     .agg(**{"Modality": ("Modality", join_unique),
+                     .agg(**{"Species": ("Species", join_unique),
+                             "Modality": ("Modality", join_unique),
                              "Size (GB)": ("Size (bytes)", gigabytes),
                              "Subject": ("Subject", join_unique),
                              "Samples": ("_sample", count_samples),
@@ -632,7 +640,7 @@ def summarize_datasets(df, df_names):
                              "Last uploaded": ("Uploaded", latest)})
                      .reset_index())
     df_datasets = df_datasets.merge(df_names, on=['Archive', 'Dataset'], how='left')
-    return df_datasets[["Archive", "Dataset", "Name", "Modality", "Size (GB)", "Subject", "Samples",
+    return df_datasets[["Archive", "Dataset", "Name", "Species", "Modality", "Size (GB)", "Subject", "Samples",
                         "Extension", "First uploaded", "Last uploaded"]]
 
 
@@ -650,15 +658,21 @@ def load_mappings(path=MAPPINGS_CSV):
     return sorted(mappings, key=lambda mapping: -len(mapping['Folder']))
 
 
+def mapping_applies(mapping, record):
+    """Whether the file is in the mapping's dataset and folder (or is its single file)."""
+    if (mapping['Archive'], mapping['Dataset']) != (record['Archive'], record['Dataset']):
+        return False
+    folder = mapping['Folder']
+    return not folder or record['Path'] == folder or record['Path'].startswith(folder + '/')
+
+
 def apply_mappings(df, mappings):
-    """Fill unknown modalities and subjects from the mappings, and add their notes."""
+    """Fill unknown modalities and subjects from the mappings, and add their notes. Their species are applied
+    after the identifier mapping (see apply_species)."""
     records = df.to_dict('records')
     for record in records:
         for mapping in mappings:
-            if (mapping['Archive'], mapping['Dataset']) != (record['Archive'], record['Dataset']):
-                continue
-            # A folder, or a single file
-            if mapping['Folder'] and record['Path'] != mapping['Folder'] and not record['Path'].startswith(mapping['Folder'] + '/'):
+            if not mapping_applies(mapping, record):
                 continue
             applied = not (mapping['Modality'] or mapping['Subject'])
             for field in ('Modality', 'Subject'):
@@ -696,8 +710,8 @@ def identifier_key(label):
 
 
 def parse_identifiers(markdown):
-    """[([internal, ...], published)] from the docs page's table: a subject's row can list several internal
-    identifiers, e.g. "MN131 (DANDI)<br>CB1-SH2a (Wu Lab)"."""
+    """[([internal, ...], published, species)] from the docs page's table: a subject's row can list several internal
+    identifiers, e.g. "MN131 (DANDI)<br>CB1-SH2a (Wu Lab)". The species is '' without a Species column."""
     lines = markdown.splitlines()
     for start, line in enumerate(lines):
         columns = [cell.strip().lower() for cell in line.strip().strip('|').split('|')]
@@ -707,6 +721,7 @@ def parse_identifiers(markdown):
         return []
     internal_column = columns.index('internal identifier')
     published_column = columns.index('published identifier')
+    species_column = columns.index('species') if 'species' in columns else None
     identifiers = []
     # The table's rows, after its header and |---| lines
     for line in lines[start + 2:]:
@@ -715,26 +730,46 @@ def parse_identifiers(markdown):
         row = [cell.strip() for cell in line.strip().strip('|').split('|')]
         if len(row) <= max(internal_column, published_column) or not row[published_column]:
             continue
-        # e.g. "NPBB328 (Pilot data)" -> NPBB328
+        # e.g. "NPBB328 (Pilot data)" -> NPBB328, and none for "Pending"
         internals = [re.sub(r'\(.*?\)', '', internal).strip() for internal in re.split(r'<br\s*/?>', row[internal_column])]
-        internals = [internal for internal in internals if identifier_key(internal)]
-        if internals:
-            identifiers.append((internals, row[published_column]))
+        internals = [internal for internal in internals if is_identifier(internal)]
+        species = row[species_column] if species_column is not None and species_column < len(row) else ''
+        if internals or is_identifier(row[published_column]):
+            identifiers.append((internals, row[published_column], species))
     return identifiers
+
+
+def is_identifier(label):
+    """Whether a label of the mapping is an identifier, not e.g. "Pending" or "Internal only"."""
+    return bool(identifier_key(label)) and label.lower() not in (PUBLISHED_PENDING, PUBLISHED_NONE)
 
 
 def identifier_index(identifiers):
     """{identifier_key(label): (subject, internal, published)} for each identifier of the mapping's subjects. A
     subject is shown by its published identifier, or else by its first internal one: I80 and Ha1 are Ha1, and
-    CB1-SH2a is MN131."""
+    CB1-SH2a is MN131. M3, whose internal identifier is pending, has INTERNAL_PENDING."""
     index = {}
-    for internals, published in identifiers:
-        assigned = published.lower() not in (PUBLISHED_PENDING, PUBLISHED_NONE)
+    for internals, published, *_ in identifiers:
+        assigned = is_identifier(published)
+        # parse_identifiers keeps rows with an internal identifier or a published one
         subject = published if assigned else internals[0]
         for internal in internals:
             index.setdefault(identifier_key(internal), (subject, internal, published))
         if assigned:
-            index.setdefault(identifier_key(published), (subject, internals[0], published))
+            index.setdefault(identifier_key(published), (subject, internals[0] if internals else INTERNAL_PENDING, published))
+    return index
+
+
+def species_index(identifiers):
+    """{identifier_key(label): species} for each identifier of the mapping's subjects with a species, which can be
+    Unknown (e.g. AG9-AY8's)."""
+    index = {}
+    for internals, published, *species in identifiers:
+        if not species or not species[0]:
+            continue
+        labels = internals + [published] if is_identifier(published) else internals
+        for label in labels:
+            index.setdefault(identifier_key(label), species[0])
     return index
 
 
@@ -786,6 +821,30 @@ def apply_identifiers(df, index):
         record['Published identifier'] = published
         record['Subject'] = subject
     return pd.DataFrame(records, columns=df.columns)
+
+
+def apply_species(df, species, mappings):
+    """Each file's species: its subject's in the identifier mapping, or else that of the most specific mapping with
+    one, or else n/a for files without a subject (e.g. dataset_description.json) and Unknown for the rest. After
+    apply_identifiers, so that files named with either identifier get their subject's."""
+    known = set(species.values())
+    for mapping in mappings:
+        if mapping.get('Species') and known and mapping['Species'] not in known | set(NOT_ANIMALS):
+            where = '/'.join(filter(None, [f"{mapping['Archive']}:{mapping['Dataset']}", mapping['Folder']]))
+            warn(f"{MAPPINGS_CSV}: species {mapping['Species']!r} for {where} is not one of the identifier "
+                 f"mapping's ({', '.join(sorted(known))}) or {', '.join(NOT_ANIMALS)}")
+    with_species = [mapping for mapping in mappings if mapping.get('Species')]
+
+    def species_of(record):
+        subject_species = species.get(identifier_key(record['Subject']))
+        if subject_species:
+            return subject_species
+        mapping = next((mapping for mapping in with_species if mapping_applies(mapping, record)), None)
+        if mapping:
+            return mapping['Species']
+        return NOT_APPLICABLE if record['Subject'] == NOT_APPLICABLE else UNKNOWN
+
+    return df.assign(Species=[species_of(record) for record in df.to_dict('records')])
 
 
 def load_people(path=PEOPLE_CSV, index=None):
@@ -931,8 +990,8 @@ def sort_people(path=PEOPLE_CSV, assets=ASSETS_CSV):
 
 
 def summarize_unmapped(df, depth=UNMAPPED_FOLDER_DEPTH):
-    """Folders with files of unknown modality or subject."""
-    unknown = df[(df['Modality'] == UNKNOWN) | (df['Subject'] == UNKNOWN)]
+    """Folders with files of unknown modality, subject or species."""
+    unknown = df[(df['Modality'] == UNKNOWN) | (df['Subject'] == UNKNOWN) | (df['Species'] == UNKNOWN)]
     folders = unknown['Path'].map(lambda path: '/'.join(path.split('/')[:-1][:depth]))
     return (unknown.assign(Folder=folders)
                    .groupby(['Archive', 'Dataset', 'Folder'])
@@ -940,6 +999,7 @@ def summarize_unmapped(df, depth=UNMAPPED_FOLDER_DEPTH):
                            "Size (GB)": ("Size (bytes)", gigabytes),
                            "Unknown modality": ("Modality", lambda values: int((values == UNKNOWN).sum())),
                            "Unknown subject": ("Subject", lambda values: int((values == UNKNOWN).sum())),
+                           "Unknown species": ("Species", lambda values: int((values == UNKNOWN).sum())),
                            "Example": ("Path", "first")})
                    .reset_index())
 
@@ -973,10 +1033,13 @@ elif __name__ == "__main__":
         assets.append(df_archive)
         names.append(df_archive_names)
 
-    df = apply_mappings(pd.concat(assets, ignore_index=True), load_mappings())
+    mappings = load_mappings()
+    df = apply_mappings(pd.concat(assets, ignore_index=True), mappings)
     # After the mappings, which can give a file's subject
-    index = identifier_index(load_identifiers())
+    identifiers = load_identifiers()
+    index = identifier_index(identifiers)
     df = apply_identifiers(df, index)
+    df = apply_species(df, species_index(identifiers), mappings)
     df = apply_sample_names(df, load_sample_names(index=index))
     df = apply_people(df, load_people(index=index))
     if not people_in_order(df):

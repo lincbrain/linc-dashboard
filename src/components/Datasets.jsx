@@ -14,6 +14,9 @@ import {
   datasetSortKey,
   datasetUrl,
   compareLabels,
+  compareSpecies,
+  speciesLabel,
+  SPECIES_DESCRIPTION,
   ASSETS_CSV,
   DATASETS_CSV,
   INVALID_BIDS,
@@ -45,6 +48,10 @@ const DATASET_COLUMNS = [
     className: styles.name,
     stackHeading: true,
     render: (row) => row.Name || <Missing />,
+  },
+  {
+    ...listColumn("Species", speciesLabel),
+    description: `The species of the dataset's subjects. ${SPECIES_DESCRIPTION}`,
   },
   listColumn("Modality"),
   {
@@ -114,6 +121,7 @@ function summarizeDatasets(files, names) {
         Dataset: file.Dataset,
         bytes: 0,
         invalidBids: 0,
+        species: new Set(),
         modalities: new Set(),
         subjects: new Set(),
         samples: new Set(),
@@ -128,6 +136,7 @@ function summarizeDatasets(files, names) {
     }
     group.bytes += file.size;
     if (file.BIDS === INVALID_BIDS) group.invalidBids += 1;
+    group.species.add(file.Species);
     group.modalities.add(file.Modality);
     group.subjects.add(file.Subject);
     if (file.Sample) group.samples.add(sampleKey(file));
@@ -151,6 +160,7 @@ function summarizeDatasets(files, names) {
     Archive: group.Archive,
     Dataset: group.Dataset,
     Name: names.get(id) ?? "",
+    Species: [...group.species].sort(compareSpecies),
     Modality: [...group.modalities].sort(compareModalities),
     "Size (GB)": group.bytes / 1000 ** 3,
     Subject: [...group.subjects],
