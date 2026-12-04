@@ -450,7 +450,6 @@ function FilesTable({ rows, csvUrl }) {
             roleSizes={roleSizes}
             onChange={changeFilters}
           />
-          <ClearFilters />
         </div>
         <div className={filterStyles.row}>
           <label className={`${filterStyles.filter} ${filterStyles.search}`}>
@@ -463,6 +462,8 @@ function FilesTable({ rows, csvUrl }) {
             />
           </label>
           {SECOND_ROW_FILTERS.map(renderDropdown)}
+          {/* After the filters it clears, the search's too */}
+          <ClearFilters />
         </div>
       </FilterPanel>
 

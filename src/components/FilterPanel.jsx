@@ -63,7 +63,8 @@ export default function FilterPanel({ count, onClear, className, children }) {
   );
 }
 
-// Once a filter is set; in the toolbar, and beside the Filters button on narrow screens (where the toolbar's is hidden)
+// Once a filter is set; at the end of the toolbar, and beside the Filters button on narrow screens (where the toolbar's
+// is hidden)
 export function ClearFilters() {
   const { count, clear } = useContext(ClearContext);
   if (!count) return null;
