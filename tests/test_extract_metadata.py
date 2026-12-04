@@ -352,6 +352,7 @@ IDENTIFIERS_MD = '''# Identifier mapping
 | I35                                    | Pending              | Human   |
 | MF284                                  | M2                   | Macaque |
 | MN131 (DANDI)<br>CB1-SH2a (Wu Lab)     | Internal only        | Macaque |
+| MF282 (DANDI)<br>CB1-SH3c (Wu Lab)     | Internal only        | Macaque |
 | AG9AY5E                                | Internal only        | Mouse   |
 '''
 
@@ -443,6 +444,18 @@ def test_a_species_not_in_the_identifier_mapping_is_warned_about(tmp_path, capsy
     text = 'Archive,Dataset,Folder,Modality,Subject,Species,Note\nLINC,000003,rawdata,,,macaque,\n'
     assert species(tmp_path, df, identifiers, text) == ['macaque']
     assert "species 'macaque' for LINC:000003/rawdata is not one of the identifier mapping's" in capsys.readouterr().out
+
+
+def test_a_mapping_s_subject_by_another_lab_s_identifier_gets_its_species(tmp_path):
+    # CB1-SH3c is the Wu Lab's identifier for MF282
+    identifiers = em.parse_identifiers(IDENTIFIERS_MD)
+    df = files(('DANDI', '001412', 'derivatives/james/stitched/CB1_SH3c_CH2.ome.zarr', 'Unknown', '', 'Unknown', ''))
+    text = ('Archive,Dataset,Folder,Modality,Subject,Species,Note\n'
+            'DANDI,001412,derivatives/james/stitched/CB1_SH3c_CH2.ome.zarr,,CB1-SH3c,,\n')
+    mappings = em.load_mappings(write(tmp_path, text, 'mappings.csv'))
+    df = em.apply_identifiers(em.apply_mappings(df, mappings), em.identifier_index(identifiers))
+    out = em.apply_species(df, em.species_index(identifiers), mappings)
+    assert out.loc[0, ['Subject', 'Internal identifier', 'Species', 'Note']].tolist() == ['MF282', 'CB1-SH3c', 'Macaque', '']
 
 
 def test_beads_are_not_warned_about(tmp_path, capsys):
