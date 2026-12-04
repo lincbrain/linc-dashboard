@@ -17,7 +17,7 @@ DANDI,001411,derivatives/sub-Hb1/micr,3,0.01,3,0,derivatives/sub-Hb1/micr/sub-Hb
 DANDI,001412,,5,0.0,5,0,.bidsignore
 DANDI,001412,derivatives/james/SliceProjection,12,3.39,12,12,derivatives/james/SliceProjection/slice017_488_max.tiff
 DANDI,001412,derivatives/james/stitched,462,133331.78,462,4,derivatives/james/stitched/CB1_SH3c_CH1_2.ome.zarr
-DANDI,001412,derivatives/james/tests,600,7168.92,600,3,derivatives/james/tests/ch1_2.ome.zarr
+DANDI,001412,derivatives/james/tests,622,7181.45,622,3,derivatives/james/tests/ch1_2.ome.zarr
 DANDI,001412,derivatives/james/tests_561_debug,5,11.52,5,0,derivatives/james/tests_561_debug/sub-MF283-sample-slice060-acq-561-test0_control_skew_reg_zlvl0_chunks23-24.ome.zarr
 DANDI,001412,derivatives/james/tests_561_subtraction_debug,6,1588.3,6,0,derivatives/james/tests_561_subtraction_debug/sub-MF283-sample-slice060-acq-561-test0_control_unmodified_subtraction.ome.zarr
 DANDI,001412,derivatives/james/tests_MF282_ch1_debug,5,0.68,5,0,derivatives/james/tests_MF282_ch1_debug/sub-MF282-acq-ch1-test0_control_skew_reg_zlvl0_chunks23-24_pertile.ome.zarr
@@ -46,6 +46,7 @@ DANDI,001769,rawdata/MouseBrainTest_04272026/New_Y6,4,11.76,4,4,rawdata/MouseBra
 DANDI,001769,rawdata/MouseBrainTest_04272026/New_Y7,4,11.76,4,4,rawdata/MouseBrainTest_04272026/New_Y7/0_import_imagej.txt
 DANDI,001769,rawdata/noahdata,1,0.0,1,0,rawdata/noahdata/sub-MF284_sample-slice001_chunk-0001_acq-camera-01.ome.zarr
 DANDI,001769,rawdata/noahdata/stability_testing,416,228.62,416,415,rawdata/noahdata/stability_testing/2026_11_04_orientation_test_1/filenames.csv
+DANDI,001769,rawdata/sub-I55_20um-pxsize,1,0.0,1,0,rawdata/sub-I55_20um-pxsize/README.txt
 DANDI,001769,rawdata/sub-I65/strips_raw,1928,69154.08,1928,0,rawdata/sub-I65/strips_raw/sub-I65_sample-slice013_chunk-0001_acq-camera-01.ome.zarr
 DANDI,001769,rawdata/sub-I80/slice15,101,2726.2,101,0,rawdata/sub-I80/slice15/sub-I80_slice15_Z1_Y1.ome.zarr
 DANDI,001769,rawdata/sub-I80/slice26,52,4632.05,52,0,rawdata/sub-I80/slice26/sub-I80_slice26_Z1_Y1.ome.zarr
