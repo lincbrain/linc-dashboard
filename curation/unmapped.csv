@@ -73,7 +73,6 @@ DANDI,001769,rawdata/HG9_Z1_Y51,29,56.89,29,0,0,rawdata/HG9_Z1_Y51/0_import_imag
 DANDI,001769,rawdata/MouseBrainTest_04272026/New_Y5,4,11.76,4,4,0,rawdata/MouseBrainTest_04272026/New_Y5/0_import_imagej.txt
 DANDI,001769,rawdata/MouseBrainTest_04272026/New_Y6,4,11.76,4,4,0,rawdata/MouseBrainTest_04272026/New_Y6/0_import_imagej.txt
 DANDI,001769,rawdata/MouseBrainTest_04272026/New_Y7,4,11.76,4,4,0,rawdata/MouseBrainTest_04272026/New_Y7/0_import_imagej.txt
-DANDI,001769,rawdata/noahdata,1,0.0,1,0,0,rawdata/noahdata/sub-MF284_sample-slice001_chunk-0001_acq-camera-01.ome.zarr
 DANDI,001769,rawdata/noahdata/stability_testing,416,228.62,416,415,415,rawdata/noahdata/stability_testing/2026_11_04_orientation_test_1/filenames.csv
 DANDI,001769,rawdata/noahdata/sub-misctissue,15414,2779.4,0,0,15414,rawdata/noahdata/sub-misctissue/sub-misctissue_sample-slice0001_acq-normal_chunk-0001_OCT.json
 DANDI,001769,rawdata/noahdata/sub-misctissue_slice5_test,1932,346.6,0,0,1932,rawdata/noahdata/sub-misctissue_slice5_test/sub-misctissue-slice5_sample-slice0005_acq-normal0deg_chunk-0001_OCT.json
