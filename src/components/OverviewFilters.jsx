@@ -6,7 +6,7 @@ import { PeopleFilters } from "./People";
 import { countFilters, emptyFilters } from "./useUrlFilters";
 import { modalityColor } from "./modalities";
 import { ARCHIVES, formatBytes, speciesLabel } from "./data";
-import { OVERVIEW_FILTERS, basisOf } from "./overview";
+import { ANY, NONE, OVERVIEW_FILTERS, basisOf } from "./overview";
 import styles from "./Filters.module.css";
 
 const DATE_OPTIONS = [
@@ -54,6 +54,38 @@ export function DateFilters({ files, filters, onChange }) {
   );
 }
 
+// e.g. "Any product" for ANY, which the URLs keep; also on the Files page
+export const PRODUCT_LABELS = { all: "All files", any: "Any product", none: "No product" };
+
+function productLabel(product) {
+  if (product === ANY) return PRODUCT_LABELS.any;
+  if (product === NONE) return PRODUCT_LABELS.none;
+  return product;
+}
+
+// All files, those in any product, in one, or in none; the Files page has its own dropdown, with the same URL
+// parameter. Hidden until products are listed.
+function ProductFilter({ products, sizes, value, onChange }) {
+  if (!products.length && !value) return null;
+  const options = [ANY, ...products, NONE];
+  // e.g. from a link
+  const extra = value && !options.includes(value);
+  return (
+    <label className={`${styles.filter} ${styles.product}`}>
+      <span>Product</span>
+      <select value={value} onChange={(event) => onChange({ Product: event.target.value })}>
+        <option value="">{PRODUCT_LABELS.all}</option>
+        {extra && <option value={value}>{productLabel(value)} (0 B)</option>}
+        {options.map((product) => (
+          <option key={product} value={product}>
+            {productLabel(product)} ({formatBytes(sizes.get(product) ?? 0)})
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 // All species, or one; the Files page has its own dropdown, with the same URL parameter
 function SpeciesFilter({ species, sizes, value, onChange }) {
   // e.g. from a link
@@ -78,11 +110,13 @@ export default function OverviewFilters({
   files,
   filters,
   setFilters,
+  products,
   species,
   modalities,
-  speciesSizes,
   modalitySizes,
+  productSizes,
   archiveSizes,
+  speciesSizes,
   personSizes,
   roleSizes,
   showPeople,
@@ -104,6 +138,8 @@ export default function OverviewFilters({
           detail: formatBytes(modalitySizes.get(name) ?? 0),
         }))}
       />
+      {/* After Modality, as on the Files page */}
+      <ProductFilter products={products} sizes={productSizes} value={filters.Product} onChange={update} />
       <label className={styles.filter}>
         <span>Archive</span>
         <select value={filters.Archive} onChange={(event) => update({ Archive: event.target.value })}>

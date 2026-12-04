@@ -1,4 +1,5 @@
-"""Tests of extract_metadata.py: curation/people.csv, mappings, modalities and species. Run with: pytest"""
+"""Tests of extract_metadata.py: curation/people.csv and products.csv, mappings, modalities and species. Run
+with: pytest"""
 import csv
 import io
 import random
@@ -82,6 +83,8 @@ def test_missing_people_csv_gives_empty_columns(tmp_path):
     ('Suffix', 'uCT', [7]),
     ('Desc', 'gt', [10]),
     ('Desc', 'raw', [11]),
+    ('Name', '*_desc-GT_*', [10]),  # ignoring case
+    ('Name', 'tracts.trk*', [5, 6]),
 ])
 def test_each_column_narrows_the_files(tmp_path, header, value, expected_rows):
     out = people(tmp_path, f'{header},Role,Person\n{value},Data analysis,A\n')
@@ -488,7 +491,90 @@ def test_datasets_and_unmapped_folders_count_species():
                                     ('LINC', '000003', 'rawdata/sub-MF284/b.tif', 'MF284'))
     df = em.apply_species(df, em.species_index(identifiers), [])
     names = pd.DataFrame([{'Archive': 'LINC', 'Dataset': '000003', 'Name': 'Macaques'}])
-    df = df.assign(**{'Modality': 'Light-sheet microscopy', 'Size (bytes)': 1, 'Uploaded': '2025-01-01'})
+    df = df.assign(**{'Modality': 'Light-sheet microscopy', 'Size (bytes)': 1, 'Uploaded': '2025-01-01', 'Product': ''})
     assert em.summarize_datasets(df, names).loc[0, 'Species'] == 'Unknown,Macaque'
     unmapped = em.summarize_unmapped(df)
     assert list(unmapped['Folder']) == ['rawdata/sub-MR256'] and list(unmapped['Unknown species']) == [1]
+
+
+# -- products ------------------------------------------------------------------------------------------------------
+
+PRODUCT_FILES = files(
+    ('DANDI', '001278', 'derivatives/sub-Ha1/dwi/sub-Ha1_sample-RightHemi_atlas-BGPathwaysMaffei2026_space-orig_track-ifod_tractogram.trk',
+     'Ha1', 'RightHemi', 'Diffusion MRI', ''),
+    ('DANDI', '001278', 'derivatives/sub-Ha1/dwi/sub-Ha1_sample-RightHemi_space-orig_tract-STNvlPFC_track-ifod_tractogram.trk',
+     'Ha1', 'RightHemi', 'Diffusion MRI', ''),
+    ('DANDI', '001278', 'derivatives/sub-Hb1/dwi/sub-Hb1_space-XPCT_desc-CSD_tractography.trk', 'Hb1', '', 'Diffusion MRI', ''),
+    ('DANDI', '001278', 'derivatives/sub-Ha1/dwi/sub-Ha1_sample-RightHemi_acq-HighRes+MultiShell_desc-SANDIdot+fsoma.nii.gz',
+     'Ha1', 'RightHemi', 'Diffusion MRI', ''),
+    ('DANDI', '001372', 'derivatives/sub-M1/dwi/sub-M1_acq-MultiDim_desc-MultiTE+fneurite.nii.gz', 'M1', '', 'Diffusion MRI', ''),
+    ('DANDI', '001372', 'derivatives/template/dwi/template_res-250um_desc-SANDI_frac1.nii.gz', 'Unknown', '', 'Diffusion MRI', ''),
+    ('DANDI', '001372', 'derivatives/template/dwi/template_res-250um_desc-DTI_FA.nii.gz', 'Unknown', '', 'Diffusion MRI', ''),
+    ('DANDI', '001372', 'dataset_description.json', 'n/a', '', 'Unknown', ''),
+)
+
+SEED_PRODUCTS = Path(__file__).resolve().parents[1] / 'curation' / 'products.csv'
+
+
+def products(tmp_path, text, index=None, df=PRODUCT_FILES):
+    return list(em.apply_products(df, em.load_products(write(tmp_path, text, 'products.csv'), index=index))['Product'])
+
+
+def test_names_are_patterns_ignoring_case(tmp_path):
+    out = products(tmp_path, 'Name,Product\n*_ATLAS-bgpathwaysmaffei2026_*,Pathway atlas\n*_tract-*,Pathway atlas\n')
+    # Not the CSD tractography, whose name has no tract- entity
+    assert out == ['Pathway atlas', 'Pathway atlas', '', '', '', '', '', '']
+
+
+def test_a_name_pattern_matches_the_whole_file_name(tmp_path):
+    out = products(tmp_path, 'Name,Product\nSANDI,Microstructure\n*SANDI*,Microstructure\n')
+    assert out == ['', '', '', 'Microstructure', '', 'Microstructure', '', '']
+
+
+def test_a_file_can_be_in_several_products_in_row_order(tmp_path):
+    out = products(tmp_path, 'Dataset,Folder,Name,Product\n'
+                             '001372,derivatives/template,,Macaque template\n'
+                             ',,*_desc-SANDI*,Microstructure\n'
+                             ',derivatives/template/dwi,,Macaque template\n')  # again: listed once
+    assert out[5:7] == ['Macaque template; Microstructure', 'Macaque template']
+    assert out[3] == 'Microstructure'
+
+
+def test_product_rows_combine_columns_like_people_rows(tmp_path):
+    index = em.identifier_index([(['I80'], 'Ha1')])
+    out = products(tmp_path, 'Subject,Modality,Extension,Name,Product\nI80,Diffusion MRI,trk,*_track-ifod_*,Tracts\n', index)
+    assert out == ['Tracts', 'Tracts', '', '', '', '', '', '']
+
+
+def test_missing_products_csv_gives_an_empty_column(tmp_path):
+    out = em.apply_products(PRODUCT_FILES, em.load_products(str(tmp_path / 'absent.csv')))
+    assert (out['Product'] == '').all() and list(out.columns[:-1]) == list(PRODUCT_FILES.columns)
+
+
+def test_empty_products_are_skipped_and_semicolons_warned_about(tmp_path, capsys):
+    out = products(tmp_path, 'Name,Product\n*_desc-DTI_*, \n*_desc-DTI_*,DTI; tensor\n')
+    assert "line 3: a product cannot contain ';'" in capsys.readouterr().out
+    assert out[6] == 'DTI, tensor'
+
+
+def test_product_rows_that_match_nothing_are_warned_about(tmp_path, capsys):
+    products(tmp_path, 'Modality,Name,Product\nPS-OCT,*,Nothing\nMRI,,Nothing either\n')
+    output = capsys.readouterr().out
+    assert 'line 2: no files match (Nothing)' in output
+    assert "line 3: unknown modality 'MRI'" in output
+
+
+def test_the_seed_products(tmp_path):
+    out = em.apply_products(PRODUCT_FILES, em.load_products(str(SEED_PRODUCTS)))
+    assert list(out['Product']) == ['Pathway atlas', 'Pathway atlas', '', 'Microstructure', 'Microstructure',
+                                    'Microstructure; Macaque template', 'Macaque template', '']
+
+
+def test_datasets_list_their_products():
+    df = em.apply_products(PRODUCT_FILES, em.load_products(str(SEED_PRODUCTS)))
+    df = df.assign(**{'Species': 'Human', 'Size (bytes)': 1, 'Uploaded': '2025-01-01'})
+    names = pd.DataFrame([{'Archive': 'DANDI', 'Dataset': dataset, 'Name': ''} for dataset in ('001278', '001372')])
+    summary = em.summarize_datasets(df, names).set_index('Dataset')
+    assert summary.loc['001278', 'Product'] == 'Pathway atlas,Microstructure'
+    assert summary.loc['001372', 'Product'] == 'Microstructure,Macaque template'
+    assert list(summary.columns[:5]) == ['Archive', 'Name', 'Species', 'Modality', 'Product']

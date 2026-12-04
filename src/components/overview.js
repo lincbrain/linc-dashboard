@@ -6,6 +6,7 @@ import { archiveOf, compareLabels, compareSpecies, datasetId, learnIdentifiers, 
 
 export const OVERVIEW_FILTERS = {
   Modality: { param: "modality", multi: true },
+  Product: { param: "product" }, // "" (all files), ANY, NONE or a product
   Archive: { param: "archive" },
   Species: { param: "species" },
   Person: { param: "person" },
@@ -39,6 +40,8 @@ const PEOPLE_NOTES = "People notes";
 
 // A missing value that can be chosen, e.g. the Person filter's "No one listed"
 export const NONE = "(none)";
+// Matches any value but NONE, e.g. any product
+export const ANY = "(any)";
 
 // Shared by the files with no people, most of them
 const NO_PEOPLE = Object.freeze({});
@@ -96,6 +99,30 @@ export function addPeopleSizes(file, filters, personSizes, roleSizes) {
   }
 }
 
+// Column of the assets CSV, from curation/products.csv: the LINC data products the file is part of, separated by "; "
+const PRODUCT = "Product";
+export const PRODUCT_DESCRIPTION = "Curated by folder and file name.";
+const NO_PRODUCTS = Object.freeze([]);
+
+// e.g. ["Macaque template", "Microstructure"]
+export function productsOf(row) {
+  return row[PRODUCT] ? row[PRODUCT].split("; ") : NO_PRODUCTS;
+}
+
+// Whether the file is in the product, or in any (ANY) or none (NONE)
+export function matchesProduct(file, product) {
+  if (!product) return true;
+  if (product === ANY) return file.Products.length > 0;
+  if (product === NONE) return file.Products.length === 0;
+  return file.Products.includes(product);
+}
+
+// Adds the file's size to each of its products' options, and to ANY or NONE
+function addProductSizes(file, sizes) {
+  addTo(sizes, file.Products.length ? ANY : NONE, file.size);
+  for (const product of file.Products) addTo(sizes, product, file.size);
+}
+
 // Sample labels are only unique within a subject
 export function sampleKey(file) {
   return file.Sample ? `${file.Subject}/${file.Sample}` : "";
@@ -135,6 +162,7 @@ function prepareFiles(rows) {
         Species: row.Species || "Unknown",
         Sample: row.Sample || "",
         Modality: row.Modality || UNKNOWN_MODALITY,
+        Products: productsOf(row),
         Extension: row.Extension || "",
         size: toNumber(row["Size (bytes)"]),
         Produced: row.Produced || "",
@@ -152,30 +180,33 @@ export function addTo(map, key, value) {
   map.set(key, (map.get(key) ?? 0) + value);
 }
 
-// The files within the filters, and each Species, Modality, Archive, Person and Role option's size within the other
-// filters
+// The files within the filters, and each Modality, Product, Archive, Species, Person and Role option's size within the
+// other filters
 function filterFiles(files, filters, basis) {
   const modalities = new Set(filters.Modality);
   const filtered = [];
-  const speciesSizes = new Map();
   const modalitySizes = new Map();
+  const productSizes = new Map();
   const archiveSizes = new Map();
+  const speciesSizes = new Map();
   const personSizes = new Map();
   const roleSizes = new Map();
   for (const file of files) {
     if (!inMonthRange(file, filters, basis)) continue;
-    const inSpecies = !filters.Species || file.Species === filters.Species;
     const inModality = !modalities.size || modalities.has(file.Modality);
+    const inProduct = matchesProduct(file, filters.Product);
     const inArchive = !filters.Archive || file.Archive === filters.Archive;
+    const inSpecies = !filters.Species || file.Species === filters.Species;
     const inPeople = matchesPeople(file, filters);
-    if (inModality && inArchive && inPeople) addTo(speciesSizes, file.Species, file.size);
-    if (!inSpecies) continue;
-    if (inArchive && inPeople) addTo(modalitySizes, file.Modality, file.size);
-    if (inModality && inPeople) addTo(archiveSizes, file.Archive, file.size);
-    if (inModality && inArchive) addPeopleSizes(file, filters, personSizes, roleSizes);
-    if (inModality && inArchive && inPeople) filtered.push(file);
+    if (inProduct && inArchive && inSpecies && inPeople) addTo(modalitySizes, file.Modality, file.size);
+    if (inModality && inArchive && inSpecies && inPeople) addProductSizes(file, productSizes);
+    if (inModality && inProduct && inSpecies && inPeople) addTo(archiveSizes, file.Archive, file.size);
+    if (inModality && inProduct && inArchive && inPeople) addTo(speciesSizes, file.Species, file.size);
+    if (!(inModality && inProduct && inArchive && inSpecies)) continue;
+    addPeopleSizes(file, filters, personSizes, roleSizes);
+    if (inPeople) filtered.push(file);
   }
-  return { filtered, speciesSizes, modalitySizes, archiveSizes, personSizes, roleSizes };
+  return { filtered, modalitySizes, productSizes, archiveSizes, speciesSizes, personSizes, roleSizes };
 }
 
 // Each modality's subjects
@@ -191,7 +222,7 @@ export function useOverview(rows) {
   const deferred = useDeferredValue(filters);
   const files = prepareFiles(rows);
   const basis = basisOf(deferred);
-  const { filtered, speciesSizes, modalitySizes, archiveSizes, personSizes, roleSizes } = useMemo(
+  const { filtered, modalitySizes, productSizes, archiveSizes, speciesSizes, personSizes, roleSizes } = useMemo(
     () => filterFiles(files, deferred, basis),
     [files, deferred, basis],
   );
@@ -199,6 +230,8 @@ export function useOverview(rows) {
     () => [...new Set([...MODALITIES.map((m) => m.name), ...files.map((file) => file.Modality)])].sort(compareModalities),
     [files],
   );
+  // e.g. Axon segmentation, Macaque template, Microstructure, Pathway atlas
+  const products = useMemo(() => [...new Set(files.flatMap((file) => file.Products))].sort(compareLabels), [files]);
   // e.g. Human, Macaque, Mouse, Beads, then Unknown and n/a (files without a subject)
   const species = useMemo(() => [...new Set(files.map((file) => file.Species))].sort(compareSpecies), [files]);
   const showPeople = useMemo(() => hasPeople(files), [files]);
@@ -214,12 +247,14 @@ export function useOverview(rows) {
     files,
     filtered,
     basis,
+    products,
     species,
     modalities,
     scope,
-    speciesSizes,
     modalitySizes,
+    productSizes,
     archiveSizes,
+    speciesSizes,
     personSizes,
     roleSizes,
     showPeople,

@@ -6,8 +6,8 @@ subject. When a name does not give the modality or subject, they are
 "Unknown". These files map such files to curated values, give the species of
 subjects that are not in the [identifier
 mapping](#internal-and-published-identifiers), merge samples whose label is
-spelled several ways, and list the people who worked on the files, which file
-names do not give.
+spelled several ways, and list the people who worked on the files and the LINC
+data products the files are part of, which file names do not give.
 
 ## `mappings.csv` (edited by hand)
 
@@ -114,6 +114,7 @@ To limit rows further, add any of these columns:
 | `Sample` | Sample, as shown on the dashboard (after `samples.csv`), e.g. `slice079` |
 | `Stain` | BIDS `stain-` label, e.g. `LY` |
 | `Suffix` | BIDS suffix at the end of the file name, before the extension, e.g. `DF` for `sub-MR243_stain-LY_DF.ome.zarr` |
+| `Name` | A pattern for the file name, ignoring case: `*` stands for any characters and `?` for one, e.g. `*_desc-SANDI*` for `template_res-250um_desc-SANDI_frac1.nii.gz` |
 
 Rows add up: a file lists everyone whose rows match it, in the order of the
 rows. Spell each name the same way in every row: the dashboard filters by the
@@ -136,6 +137,41 @@ python extract_metadata.py --sort-people
 It keeps the order of the names within each group, which is the order the
 dashboard lists them in. Each run of `extract_metadata.py` warns if the file
 is out of order.
+
+## `products.csv` (edited by hand)
+
+The LINC data products the files are part of, such as the pathway atlas and the
+microstructure maps (see the [LINC Gallery](https://gallery.lincbrain.org)).
+The dashboard can be filtered by product, or by the files in any product or in
+none, and lists each file's and dataset's products. One row per product and set
+of files:
+
+| Column | Meaning |
+| --- | --- |
+| `Dataset` | Only the files of this dataset, e.g. `001372`. Empty for every dataset. |
+| `Folder` | Only the files under this folder (or this file), e.g. `derivatives/template`. Optional. |
+| `Subject` | Only the files of this subject, by either of its identifiers (e.g. `I80` or `Ha1`). Optional. |
+| `Modality` | Only the files of this modality, e.g. `Diffusion MRI`. Optional. |
+| `Extension` | Only the files with this extension, as on the dashboard, e.g. `trk`. Optional. |
+| `Name` | Only the files whose name matches this pattern, ignoring case: `*` stands for any characters and `?` for one, e.g. `*_atlas-BGPathwaysMaffei2026_*`. Optional. |
+| `Product` | The product, as it should appear on the dashboard, e.g. `Pathway atlas`. Cannot contain `;`. |
+
+As in [`people.csv`](#peoplecsv-edited-by-hand), a row applies to the files
+that match all of its non-empty columns, in every dataset unless it names one,
+including files added later. It can also have `people.csv`'s `Archive`,
+`Sample`, `Stain`, `Suffix` and `Desc` columns. For example,
+`,,,,,*_tract-*,Pathway atlas` puts the tractograms named with a `tract-`
+entity in the pathway atlas, e.g.
+`sub-Ha1_sample-RightHemi_space-orig_tract-STNvlPFC_track-ifod_tractogram.trk`,
+and `001372,derivatives/template,,,,,Macaque template` puts the files under
+DANDI:001372's `derivatives/template/` in the macaque template.
+
+Rows add up: a file can be in several products, e.g. the template's SANDI maps
+are in `Macaque template` and `Microstructure`. Spell each product the same way
+in every row: the dashboard filters by the exact name. `extract_metadata.py`
+warns about rows that match no files, and writes each file's products to a
+`Product` column of `lincbrain_assets.csv`, separated by `; ` (and each
+dataset's to `lincbrain_datasets.csv`, separated by `,`).
 
 ## `unmapped.csv` (generated)
 
