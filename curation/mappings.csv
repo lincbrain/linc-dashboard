@@ -17,6 +17,7 @@ DANDI,001412,derivatives/sub-MF284/strips_raw,Light-sheet microscopy,,,Duplicate
 DANDI,001412,derivatives/sub-MN131,Light-sheet microscopy,,,
 DANDI,001412,derivatives/sub-mouse2025,,,Mouse,
 DANDI,001412,derivatives/sub-mouse2026,,,Mouse,
+DANDI,001412,rawdata/sub-HRSCAPEBeads,,,Beads,
 DANDI,001412,rawdata/sub-MF282/micr,Light-sheet microscopy,,,
 DANDI,001412,rawdata/sub-MF283/micr,Light-sheet microscopy,,,Needs renaming: add the _SPIM suffix
 DANDI,001412,rawdata/sub-MF283/strips_raw,Light-sheet microscopy,,,Needs renaming: add the _SPIM suffix

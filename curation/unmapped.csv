@@ -25,7 +25,7 @@ DANDI,001412,derivatives/sub-AG9AY5E/scenes,1,0.0,1,0,0,derivatives/sub-AG9AY5E/
 DANDI,001412,derivatives/sub-AG9AY5F/scenes,1,0.0,1,0,0,derivatives/sub-AG9AY5F/scenes/sub-AG9AY5F_sample-RightHemi_scene.json
 DANDI,001412,derivatives/sub-mouse2026/stitched,76,2396.98,76,0,0,derivatives/sub-mouse2026/stitched/sub-mouse2026_sample-slice001_acq-488.ome.zarr
 DANDI,001412,derivatives/sub-testscan/strips_raw,190,5883.8,190,0,190,derivatives/sub-testscan/strips_raw/sub-testscan_sample-slice04_chunk-0001_acq-camera-01.ome.zarr
-DANDI,001412,rawdata/sub-HRSCAPEBeads,4,4.24,4,0,4,rawdata/sub-HRSCAPEBeads/sub-HRSCAPEBeads_ses-01_acq-camera01.ome.zarr
+DANDI,001412,rawdata/sub-HRSCAPEBeads,4,4.24,4,0,0,rawdata/sub-HRSCAPEBeads/sub-HRSCAPEBeads_ses-01_acq-camera01.ome.zarr
 DANDI,001412,rawdata/sub-mouse2025/strips_raw,312,3601.62,312,0,0,rawdata/sub-mouse2025/strips_raw/sample-slice01/sub-AG9-AY5d_hemi-L_sample-slice01_chunk-001_acq-camera01.ome.zarr
 DANDI,001412,rawdata/sub-mouse2026/strips_raw,532,6453.27,532,0,0,rawdata/sub-mouse2026/strips_raw/sub-mouse2026_sample-slice001_chunk-0001_acq-camera-01.ome.zarr
 DANDI,001412,rawdata/sub-test-before-m2/sample-slice001,1,4.57,0,0,1,rawdata/sub-test-before-m2/sample-slice001/sub-test-before-m2_sample-slice001_chunk-0001_OCT.nii.gz

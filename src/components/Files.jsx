@@ -15,6 +15,7 @@ import {
   formatNumber,
   countOf,
   compareLabels,
+  compareSpecies,
   ARCHIVES,
   ASSETS_CSV,
   archiveOf,
@@ -99,7 +100,7 @@ function splitId(id) {
 // Dropdowns; Species, Modality and Archive (and Person and Role, see People.jsx) are shared with the Overview and
 // Datasets pages
 const FILTERS = [
-  { key: "Species", allLabel: "All species" },
+  { key: "Species", allLabel: "All species", compare: compareSpecies },
   { key: "Modality", multi: true, allLabel: "All modalities", compare: compareModalities, color: modalityColor },
   {
     key: "Archive",

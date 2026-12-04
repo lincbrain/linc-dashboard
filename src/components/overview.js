@@ -2,7 +2,7 @@
 import { useDeferredValue, useMemo } from "react";
 import useUrlFilters, { filtersToSearch } from "./useUrlFilters";
 import { MODALITIES, UNKNOWN_MODALITY, compareModalities } from "./modalities";
-import { archiveOf, compareLabels, datasetId, learnIdentifiers, toNumber } from "./data";
+import { archiveOf, compareLabels, compareSpecies, datasetId, learnIdentifiers, toNumber } from "./data";
 
 export const OVERVIEW_FILTERS = {
   Species: { param: "species" },
@@ -199,8 +199,8 @@ export function useOverview(rows) {
     () => [...new Set([...MODALITIES.map((m) => m.name), ...files.map((file) => file.Modality)])].sort(compareModalities),
     [files],
   );
-  // e.g. Human, Macaque, Mouse, then Unknown and n/a (files without a subject)
-  const species = useMemo(() => [...new Set(files.map((file) => file.Species))].sort(compareLabels), [files]);
+  // e.g. Human, Macaque, Mouse, Beads, then Unknown and n/a (files without a subject)
+  const species = useMemo(() => [...new Set(files.map((file) => file.Species))].sort(compareSpecies), [files]);
   const showPeople = useMemo(() => hasPeople(files), [files]);
   const scope = useMemo(
     () => (deferred.Modality.length ? [...deferred.Modality].sort(compareModalities) : modalities),

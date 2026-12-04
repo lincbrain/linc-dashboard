@@ -43,6 +43,9 @@ BIDS_NOT_VALIDATED = 'Not validated'
 
 UNKNOWN = 'Unknown'
 NOT_APPLICABLE = 'n/a'
+# Species that curation/mappings.csv can give besides the identifier mapping's: samples that are not of an animal,
+# e.g. HRSCAPEBeads (the dashboard lists them after the animals: NOT_ANIMALS in data.js)
+NOT_ANIMALS = ('Beads',)
 
 # See curation/README.md
 MAPPINGS_CSV = './curation/mappings.csv'
@@ -817,10 +820,10 @@ def apply_species(df, species, mappings):
     apply_identifiers, so that files named with either identifier get their subject's."""
     known = set(species.values())
     for mapping in mappings:
-        if mapping.get('Species') and known and mapping['Species'] not in known:
+        if mapping.get('Species') and known and mapping['Species'] not in known | set(NOT_ANIMALS):
             where = '/'.join(filter(None, [f"{mapping['Archive']}:{mapping['Dataset']}", mapping['Folder']]))
             warn(f"{MAPPINGS_CSV}: species {mapping['Species']!r} for {where} is not one of the identifier "
-                 f"mapping's ({', '.join(sorted(known))})")
+                 f"mapping's ({', '.join(sorted(known))}) or {', '.join(NOT_ANIMALS)}")
     with_species = [mapping for mapping in mappings if mapping.get('Species')]
 
     def species_of(record):

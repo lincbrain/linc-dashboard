@@ -20,7 +20,7 @@ One row per folder:
 | `Folder` | Folder within the dataset; the mapping applies to every file under it. It can also be a single file. Empty for the whole dataset. |
 | `Modality` | Modality for the folder's files of unknown modality, e.g. `Light-sheet microscopy` (see `modalities` in `extract_metadata.py`). Optional. |
 | `Subject` | Subject for the folder's files of unknown subject, by either of its identifiers (e.g. `I74` or `Hb1`). Optional. |
-| `Species` | Species for the folder's files whose subject has none in the identifier mapping, e.g. `Macaque`: one of the mapping's (`Human`, `Macaque`, `Mouse`). Optional. |
+| `Species` | Species for the folder's files whose subject has none in the identifier mapping, e.g. `Macaque`: one of the mapping's (`Human`, `Macaque`, `Mouse`), or `Beads` for samples of beads, e.g. `HRSCAPEBeads`. Optional. |
 | `Note` | Shown on the dashboard for the files the mapping changes, e.g. `Needs renaming: add the _SPIM suffix`. Optional. A mapping with a note but no modality or subject adds the note to all of the folder's files. |
 
 Mappings only replace "Unknown": a file whose name gives its modality or
@@ -33,7 +33,8 @@ species (e.g. a whole dataset, for the Haber collection's macaques), or else
 `n/a` for files without a subject (e.g. `dataset_description.json`) and
 `Unknown` for the rest. Species apply after the mappings' subjects, and do not
 change which files get a mapping's note. `extract_metadata.py` warns about
-species that are not in the identifier mapping, e.g. `macaque` for `Macaque`.
+species that are not in the identifier mapping (or `Beads`), e.g. `macaque` for
+`Macaque`. The dashboard lists `Beads` after the animals.
 
 `extract_metadata.py` also adds notes itself, and a file can have several
 (separated by `; `):

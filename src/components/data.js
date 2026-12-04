@@ -159,6 +159,15 @@ export function compareLabels(a, b) {
   return collator.compare(a, b);
 }
 
+// Species that are not animals (NOT_ANIMALS in extract_metadata.py)
+const NOT_ANIMALS = ["Beads"];
+
+// The animals (Human, Macaque, Mouse), then Beads, then Unknown and n/a
+export function compareSpecies(a, b) {
+  const rank = (species) => (TRAILING_VALUES.includes(species) ? 2 : NOT_ANIMALS.includes(species) ? 1 : 0);
+  return rank(a) - rank(b) || compareLabels(a, b);
+}
+
 export function datasetUrl(row) {
   return `${ARCHIVES[archiveOf(row)].url}/dandiset/${row.Dataset}/${row.Version || "draft"}`;
 }

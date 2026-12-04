@@ -445,6 +445,13 @@ def test_a_species_not_in_the_identifier_mapping_is_warned_about(tmp_path, capsy
     assert "species 'macaque' for LINC:000003/rawdata is not one of the identifier mapping's" in capsys.readouterr().out
 
 
+def test_beads_are_not_warned_about(tmp_path, capsys):
+    df, identifiers = species_files(('DANDI', '001412', 'rawdata/sub-HRSCAPEBeads/a.ome.zarr', 'HRSCAPEBeads'))
+    text = 'Archive,Dataset,Folder,Modality,Subject,Species,Note\nDANDI,001412,rawdata/sub-HRSCAPEBeads,,,Beads,\n'
+    assert species(tmp_path, df, identifiers, text) == ['Beads']
+    assert 'warning' not in capsys.readouterr().out
+
+
 def test_datasets_and_unmapped_folders_count_species():
     df, identifiers = species_files(('LINC', '000003', 'rawdata/sub-MR256/a.tif', 'MR256'),
                                     ('LINC', '000003', 'rawdata/sub-MF284/b.tif', 'MF284'))
