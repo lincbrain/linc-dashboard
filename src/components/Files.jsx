@@ -5,7 +5,7 @@ import FilterPanel, { ClearFilters } from "./FilterPanel";
 import LoadingState from "./LoadingState";
 import MultiSelect from "./MultiSelect";
 import { PeopleFilters, PeopleList } from "./People";
-import { DateFilters } from "./OverviewFilters";
+import { DateFilters, PRODUCT_LABELS } from "./OverviewFilters";
 import useUrlFilters, { countFilters, emptyFilters } from "./useUrlFilters";
 import { compareModalities, modalityColor } from "./modalities";
 import {
@@ -38,9 +38,11 @@ import {
   subjectLabel,
 } from "./data";
 import {
+  ANY,
   NONE,
   OVERVIEW_FILTERS,
   PEOPLE_DESCRIPTION,
+  PRODUCT_DESCRIPTION,
   addPeopleSizes,
   addTo,
   basisOf,
@@ -50,12 +52,10 @@ import {
   peopleByRole,
   peopleNotes,
   peopleOf,
+  productsOf,
 } from "./overview";
 import styles from "./Files.module.css";
 import filterStyles from "./Filters.module.css";
-
-// Matches any value but NONE, e.g. any note
-const ANY = "(any)";
 
 // Notes that link to a page explaining them, by how they start (see identifier_note in extract_metadata.py)
 const NOTE_LINKS = [
@@ -103,8 +103,9 @@ function splitId(id) {
   return { Archive, Dataset };
 }
 
-// Dropdowns, in their order; Modality, Archive and Species (and Person and Role, see People.jsx) are shared with the
-// Overview and Datasets pages. The first row has those with `firstRow`, and the second the others, after the search.
+// Dropdowns, in their order; Modality, Product, Archive and Species (and Person and Role, see People.jsx) are shared
+// with the Overview and Datasets pages. The first row has those with `firstRow`, and the second the others, after the
+// search.
 const FILTERS = [
   {
     key: "Modality",
@@ -113,6 +114,15 @@ const FILTERS = [
     allLabel: "All modalities",
     compare: compareModalities,
     color: modalityColor,
+  },
+  {
+    key: "Product",
+    firstRow: true,
+    allLabel: PRODUCT_LABELS.all,
+    anyLabel: PRODUCT_LABELS.any,
+    noneLabel: PRODUCT_LABELS.none,
+    split: "; ",
+    className: filterStyles.product,
   },
   {
     key: "Archive",
@@ -194,6 +204,12 @@ const COLUMNS = [
   },
   { key: "Modality", label: "Modality" },
   {
+    key: "Product",
+    label: "Product",
+    description: `The LINC data products the file is part of, e.g. the pathway atlas. ${PRODUCT_DESCRIPTION}`,
+    render: (row) => (row.Product === NONE ? <span className={styles.muted}>—</span> : row.ProductList.join(", ")),
+  },
+  {
     key: "Path",
     label: "Path",
     className: styles.path,
@@ -248,7 +264,7 @@ const COLUMNS = [
 
 // Shown once people are listed
 const COLUMNS_WITH_PEOPLE = COLUMNS.flatMap((column) =>
-  column.key === "Modality"
+  column.key === "Product"
     ? [
         column,
         {
@@ -286,6 +302,7 @@ function prepareFiles(rows) {
           file["Published identifier"],
           file.Species,
           file.Modality,
+          ...productsOf(row),
           file.Path,
           file.Extension,
           ...peopleOf(file),
@@ -382,7 +399,7 @@ function FilesTable({ rows, csvUrl }) {
   }
 
   function renderDropdown(filter) {
-    const { key, label = key, multi, allLabel, color } = filter;
+    const { key, label = key, multi, allLabel, color, className } = filter;
     const value = filters[key];
     if (multi) {
       return (
@@ -404,7 +421,7 @@ function FilesTable({ rows, csvUrl }) {
     const choices = options[key];
     const known = choices.some(([option]) => option === value);
     return (
-      <label key={key} className={filterStyles.filter}>
+      <label key={key} className={className ? `${filterStyles.filter} ${className}` : filterStyles.filter}>
         <span>{label}</span>
         <select value={value} onChange={(event) => changeFilters({ [key]: event.target.value })}>
           <option value="">{allLabel}</option>
@@ -432,7 +449,6 @@ function FilesTable({ rows, csvUrl }) {
             roleSizes={roleSizes}
             onChange={changeFilters}
           />
-          <ClearFilters />
         </div>
         <div className={filterStyles.row}>
           <label className={`${filterStyles.filter} ${filterStyles.search}`}>
@@ -445,6 +461,7 @@ function FilesTable({ rows, csvUrl }) {
             />
           </label>
           {SECOND_ROW_FILTERS.map(renderDropdown)}
+          <ClearFilters />
         </div>
       </FilterPanel>
 

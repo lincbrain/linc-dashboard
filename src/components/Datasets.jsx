@@ -22,7 +22,15 @@ import {
   INVALID_BIDS,
   UPLOAD_RANGE_DESCRIPTION,
 } from "./data";
-import { PEOPLE_DESCRIPTION, ROLES, filesLink, peopleOf, sampleKey, useOverview } from "./overview";
+import {
+  PEOPLE_DESCRIPTION,
+  PRODUCT_DESCRIPTION,
+  ROLES,
+  filesLink,
+  peopleOf,
+  sampleKey,
+  useOverview,
+} from "./overview";
 import styles from "./Datasets.module.css";
 import filterStyles from "./Filters.module.css";
 
@@ -54,6 +62,10 @@ const DATASET_COLUMNS = [
     description: `The species of the dataset's subjects. ${SPECIES_DESCRIPTION}`,
   },
   listColumn("Modality"),
+  {
+    ...listColumn("Product"),
+    description: `The LINC data products the dataset's files are part of, e.g. the pathway atlas. ${PRODUCT_DESCRIPTION}`,
+  },
   {
     key: "Size (GB)",
     label: "Size (GB)",
@@ -123,6 +135,7 @@ function summarizeDatasets(files, names) {
         invalidBids: 0,
         species: new Set(),
         modalities: new Set(),
+        products: new Set(),
         subjects: new Set(),
         samples: new Set(),
         extensions: new Set(),
@@ -138,6 +151,7 @@ function summarizeDatasets(files, names) {
     if (file.BIDS === INVALID_BIDS) group.invalidBids += 1;
     group.species.add(file.Species);
     group.modalities.add(file.Modality);
+    for (const product of file.Products) group.products.add(product);
     group.subjects.add(file.Subject);
     if (file.Sample) group.samples.add(sampleKey(file));
     if (file.Extension) group.extensions.add(file.Extension);
@@ -162,6 +176,7 @@ function summarizeDatasets(files, names) {
     Name: names.get(id) ?? "",
     Species: [...group.species].sort(compareSpecies),
     Modality: [...group.modalities].sort(compareModalities),
+    Product: [...group.products].sort(compareLabels),
     "Size (GB)": group.bytes / 1000 ** 3,
     Subject: [...group.subjects],
     Samples: group.samples.size,

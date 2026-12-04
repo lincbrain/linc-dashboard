@@ -6,7 +6,7 @@ import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-from fnmatch import fnmatch
+from fnmatch import fnmatch, translate
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -52,6 +52,7 @@ MAPPINGS_CSV = './curation/mappings.csv'
 UNMAPPED_CSV = './curation/unmapped.csv'
 SAMPLES_CSV = './curation/samples.csv'
 PEOPLE_CSV = './curation/people.csv'
+PRODUCTS_CSV = './curation/products.csv'
 UNMAPPED_FOLDER_DEPTH = 3
 
 # Internal and published subject identifiers: the source of https://docs.lincbrain.org/data/identifiers/
@@ -97,12 +98,16 @@ NOTE_SEPARATOR = '; '
 # Who did the surgeries (e.g. injections), stained the tissue, acquired the data, annotated it and analyzed it:
 # a column each
 ROLES = ('Surgery', 'Staining', 'Data acquisition', 'Annotation', 'Data analysis')
-# Columns of curation/people.csv that, when not empty, narrow the files a row applies to
-PEOPLE_MATCH_FIELDS = ('Archive', 'Dataset', 'Subject', 'Sample', 'Modality', 'Stain', 'Extension')
+# Columns of curation/people.csv and curation/products.csv that, when not empty, narrow the files a row applies to
+MATCH_FIELDS = ('Archive', 'Dataset', 'Subject', 'Sample', 'Modality', 'Stain', 'Extension')
 # Column of the assets CSV with the people's notes, e.g. "Data acquisition: Nate: blockface imaging"
 PEOPLE_NOTES = 'People notes'
 # The section of curation/people.csv for rows without a modality, by their extension or suffix
 PEOPLE_SECTIONS = {'trk': 'Diffusion MRI', 'trk.gz': 'Diffusion MRI'}
+
+# Column of the assets CSV with the LINC data products each file is part of, from curation/products.csv, e.g.
+# "Macaque template; Microstructure"
+PRODUCT = 'Product'
 
 # GitHub rejects files over 100 MB
 MAX_CSV_BYTES = 95_000_000
@@ -608,6 +613,12 @@ def join_unique(values):
     return ','.join(values.unique())
 
 
+def join_listed(values):
+    """The distinct items of lists such as each file's products, e.g. "Microstructure; Macaque template"."""
+    items = (item for value in values if value for item in value.split(NOTE_SEPARATOR))
+    return ','.join(dict.fromkeys(items))
+
+
 def earliest(values):
     values = values[values != '']
     return values.min() if len(values) else ''
@@ -632,6 +643,7 @@ def summarize_datasets(df, df_names):
                      .groupby(['Archive', 'Dataset'], sort=False)
                      .agg(**{"Species": ("Species", join_unique),
                              "Modality": ("Modality", join_unique),
+                             PRODUCT: (PRODUCT, join_listed),
                              "Size (GB)": ("Size (bytes)", gigabytes),
                              "Subject": ("Subject", join_unique),
                              "Samples": ("_sample", count_samples),
@@ -640,8 +652,8 @@ def summarize_datasets(df, df_names):
                              "Last uploaded": ("Uploaded", latest)})
                      .reset_index())
     df_datasets = df_datasets.merge(df_names, on=['Archive', 'Dataset'], how='left')
-    return df_datasets[["Archive", "Dataset", "Name", "Species", "Modality", "Size (GB)", "Subject", "Samples",
-                        "Extension", "First uploaded", "Last uploaded"]]
+    return df_datasets[["Archive", "Dataset", "Name", "Species", "Modality", PRODUCT, "Size (GB)", "Subject",
+                        "Samples", "Extension", "First uploaded", "Last uploaded"]]
 
 
 def load_mappings(path=MAPPINGS_CSV):
@@ -847,19 +859,30 @@ def apply_species(df, species, mappings):
     return df.assign(Species=[species_of(record) for record in df.to_dict('records')])
 
 
-def load_people(path=PEOPLE_CSV, index=None):
-    """Curated people, each with a role for the files a row matches; subjects as shown (see identifier_index)."""
+def load_curated_rows(path, index=None):
+    """The rows of curation/people.csv or curation/products.csv, with their file and line number, folders without
+    slashes and subjects as shown (see identifier_index); [] if there is no such file."""
     rows = read_strings(path)
     if rows is None:
         return []
     known = set(modalities.values())
-    people = []
+    curated = []
     for number, row in enumerate(rows.to_dict('records')):
-        row['_line'] = number + 2  # after the header
+        row['_source'] = f'{path}, line {number + 2}'  # after the header
         row['Folder'] = row.get('Folder', '').strip('/')
         # Either identifier, e.g. I80 or Ha1
         if row.get('Subject'):
             row['Subject'] = subject_of(row['Subject'], index or {})
+        if row.get('Modality') and row['Modality'] not in known:
+            warn(f"{row['_source']}: unknown modality {row['Modality']!r}")
+        curated.append(row)
+    return curated
+
+
+def load_people(path=PEOPLE_CSV, index=None):
+    """Curated people, each with a role for the files a row matches."""
+    people = []
+    for row in load_curated_rows(path, index):
         row['Person'] = row['Person'].strip()
         row['Note'] = row.get('Note', '').strip()
         if NOTE_SEPARATOR.strip() in row['Note']:
@@ -868,8 +891,6 @@ def load_people(path=PEOPLE_CSV, index=None):
         if row['Role'] not in ROLES:
             warn(f"{path}: unknown role {row['Role']!r} for {row['Person']} (not one of {', '.join(ROLES)})")
             continue
-        if row.get('Modality') and row['Modality'] not in known:
-            warn(f"{path}: unknown modality {row['Modality']!r} for {row['Person']}")
         if row['Person']:
             people.append(row)
     return people
@@ -880,30 +901,56 @@ def name_suffix(path):
     return path.split('/')[-1].split('.', 1)[0].rsplit('_', 1)[-1]
 
 
+def file_name(path):
+    return path.split('/')[-1]
+
+
+def name_description(path):
+    """The BIDS desc- label of the file name, e.g. gt for sub-PH1_seg-GM_desc-gt_SPIM.nii.gz."""
+    return bids_label(file_name(path), 'desc') or ''
+
+
+class FileMatcher:
+    """The files that rows of curation/people.csv or curation/products.csv apply to: those that match all of a row's
+    non-empty columns."""
+
+    def __init__(self, df):
+        self.df = df
+        self._parsed = {}
+
+    def _parsed_paths(self, parse):
+        if parse not in self._parsed:
+            self._parsed[parse] = self.df['Path'].map(parse)
+        return self._parsed[parse]
+
+    def indices(self, row):
+        """The positions of the files the row matches."""
+        df = self.df
+        match = pd.Series(True, index=df.index)
+        if row.get('Folder'):  # a folder, or a single file
+            match &= (df['Path'] == row['Folder']) | df['Path'].str.startswith(row['Folder'] + '/')
+        for field in MATCH_FIELDS:
+            if row.get(field):
+                match &= df[field] == row[field]
+        if row.get('Suffix'):
+            match &= self._parsed_paths(name_suffix) == row['Suffix']
+        if row.get('Desc'):
+            match &= self._parsed_paths(name_description) == row['Desc']
+        if row.get('Name'):
+            # A pattern for the file name, ignoring case: * for any characters, e.g. *_atlas-BGPathwaysMaffei2026_*
+            match &= self._parsed_paths(file_name).str.match(translate(row['Name']), case=False)
+        return match.to_numpy().nonzero()[0]
+
+
 def apply_people(df, people):
     """Add a column for each role, with the people of the rows that match each file, and their notes."""
     names = {role: {} for role in ROLES}  # {role: {row index: [person]}}
     notes = {}  # {row index: {(role, person): [note]}}
-    suffixes = descriptions = None
+    matcher = FileMatcher(df)
     for row in people:
-        match = pd.Series(True, index=df.index)
-        if row['Folder']:  # a folder, or a single file
-            match &= (df['Path'] == row['Folder']) | df['Path'].str.startswith(row['Folder'] + '/')
-        for field in PEOPLE_MATCH_FIELDS:
-            if row.get(field):
-                match &= df[field] == row[field]
-        if row.get('Suffix'):
-            if suffixes is None:
-                suffixes = df['Path'].map(name_suffix)
-            match &= suffixes == row['Suffix']
-        if row.get('Desc'):
-            if descriptions is None:
-                # The BIDS desc- label of the file name, e.g. gt for sub-PH1_seg-GM_desc-gt_SPIM.nii.gz
-                descriptions = df['Path'].map(lambda path: bids_label(path.split('/')[-1], 'desc') or '')
-            match &= descriptions == row['Desc']
-        indices = match.to_numpy().nonzero()[0]
+        indices = matcher.indices(row)
         if not len(indices):
-            warn(f"{PEOPLE_CSV}, line {row['_line']}: no files match ({row['Role']}, {row['Person']})")
+            warn(f"{row['_source']}: no files match ({row['Role']}, {row['Person']})")
         for index in indices:
             listed = names[row['Role']].setdefault(index, [])
             if row['Person'] not in listed:
@@ -921,6 +968,35 @@ def apply_people(df, people):
                for role, by_index in names.items()}
     columns[PEOPLE_NOTES] = [notes_of(index) for index in range(len(df))]
     return df.assign(**columns)
+
+
+def load_products(path=PRODUCTS_CSV, index=None):
+    """Curated LINC data products, e.g. Pathway atlas, each for the files a row matches."""
+    products = []
+    for row in load_curated_rows(path, index):
+        row[PRODUCT] = row[PRODUCT].strip()
+        if NOTE_SEPARATOR.strip() in row[PRODUCT]:
+            warn(f"{row['_source']}: a product cannot contain {NOTE_SEPARATOR.strip()!r}: {row[PRODUCT]!r}")
+            row[PRODUCT] = row[PRODUCT].replace(NOTE_SEPARATOR.strip(), ',')
+        if row[PRODUCT]:
+            products.append(row)
+    return products
+
+
+def apply_products(df, products):
+    """Add a column with the products of the rows that match each file, in the order of the rows: a file can be in
+    several, e.g. a template's microstructure maps."""
+    listed = {}  # {row index: [product]}
+    matcher = FileMatcher(df)
+    for row in products:
+        indices = matcher.indices(row)
+        if not len(indices):
+            warn(f"{row['_source']}: no files match ({row[PRODUCT]})")
+        for index in indices:
+            names = listed.setdefault(index, [])
+            if row[PRODUCT] not in names:
+                names.append(row[PRODUCT])
+    return df.assign(**{PRODUCT: [NOTE_SEPARATOR.join(listed.get(index, ())) for index in range(len(df))]})
 
 
 def natural_key(text):
@@ -1042,6 +1118,7 @@ elif __name__ == "__main__":
     df = apply_species(df, species_index(identifiers), mappings)
     df = apply_sample_names(df, load_sample_names(index=index))
     df = apply_people(df, load_people(index=index))
+    df = apply_products(df, load_products(index=index))
     if not people_in_order(df):
         warn(f'{PEOPLE_CSV} is not in order: run python extract_metadata.py --sort-people')
     write_csvs(df, pd.concat(names, ignore_index=True))

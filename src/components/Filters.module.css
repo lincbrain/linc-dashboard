@@ -46,6 +46,11 @@
   flex-basis: 8rem;
 }
 
+/* Room for "Axon segmentation (99.9 TB)" */
+.product {
+  flex-basis: 14rem;
+}
+
 .search input,
 .filter select {
   width: 100%;
@@ -82,6 +87,10 @@
 
 .clear:hover {
   background-color: var(--ifm-color-emphasis-100);
+}
+
+.toolbar .clear {
+  margin-left: auto;
 }
 
 /* Not kept after a tap */
