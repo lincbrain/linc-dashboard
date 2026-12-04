@@ -89,7 +89,6 @@
   background-color: var(--ifm-color-emphasis-100);
 }
 
-/* At the right end of the toolbar's last line, apart from the filters */
 .toolbar .clear {
   margin-left: auto;
 }

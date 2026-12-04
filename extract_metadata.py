@@ -99,7 +99,6 @@ NOTE_SEPARATOR = '; '
 # a column each
 ROLES = ('Surgery', 'Staining', 'Data acquisition', 'Annotation', 'Data analysis')
 # Columns of curation/people.csv and curation/products.csv that, when not empty, narrow the files a row applies to
-# (as do Folder, Suffix, Desc and Name: see FileMatcher)
 MATCH_FIELDS = ('Archive', 'Dataset', 'Subject', 'Sample', 'Modality', 'Stain', 'Extension')
 # Column of the assets CSV with the people's notes, e.g. "Data acquisition: Nate: blockface imaging"
 PEOPLE_NOTES = 'People notes'
@@ -920,7 +919,6 @@ class FileMatcher:
         self._parsed = {}
 
     def _parsed_paths(self, parse):
-        # Parsed once, for the first row that needs it
         if parse not in self._parsed:
             self._parsed[parse] = self.df['Path'].map(parse)
         return self._parsed[parse]

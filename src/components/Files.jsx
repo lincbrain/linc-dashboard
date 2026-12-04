@@ -115,7 +115,6 @@ const FILTERS = [
     compare: compareModalities,
     color: modalityColor,
   },
-  // A file can be in several products, separated by "; "
   {
     key: "Product",
     firstRow: true,
@@ -263,7 +262,7 @@ const COLUMNS = [
   },
 ];
 
-// Shown once people are listed, after what the file is
+// Shown once people are listed
 const COLUMNS_WITH_PEOPLE = COLUMNS.flatMap((column) =>
   column.key === "Product"
     ? [
@@ -462,7 +461,6 @@ function FilesTable({ rows, csvUrl }) {
             />
           </label>
           {SECOND_ROW_FILTERS.map(renderDropdown)}
-          {/* After the filters it clears, the search's too */}
           <ClearFilters />
         </div>
       </FilterPanel>

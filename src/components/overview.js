@@ -104,12 +104,10 @@ const PRODUCT = "Product";
 export const PRODUCT_DESCRIPTION = "Curated by folder and file name.";
 const NO_PRODUCTS = Object.freeze([]);
 
-// e.g. ["Macaque template", "Microstructure"]
 export function productsOf(row) {
   return row[PRODUCT] ? row[PRODUCT].split("; ") : NO_PRODUCTS;
 }
 
-// Whether the file is in the product, or in any (ANY) or none (NONE)
 export function matchesProduct(file, product) {
   if (!product) return true;
   if (product === ANY) return file.Products.length > 0;
@@ -117,7 +115,6 @@ export function matchesProduct(file, product) {
   return file.Products.includes(product);
 }
 
-// Adds the file's size to each of its products' options, and to ANY or NONE
 function addProductSizes(file, sizes) {
   addTo(sizes, file.Products.length ? ANY : NONE, file.size);
   for (const product of file.Products) addTo(sizes, product, file.size);
@@ -230,7 +227,6 @@ export function useOverview(rows) {
     () => [...new Set([...MODALITIES.map((m) => m.name), ...files.map((file) => file.Modality)])].sort(compareModalities),
     [files],
   );
-  // e.g. Axon segmentation, Macaque template, Microstructure, Pathway atlas
   const products = useMemo(() => [...new Set(files.flatMap((file) => file.Products))].sort(compareLabels), [files]);
   // e.g. Human, Macaque, Mouse, Beads, then Unknown and n/a (files without a subject)
   const species = useMemo(() => [...new Set(files.map((file) => file.Species))].sort(compareSpecies), [files]);

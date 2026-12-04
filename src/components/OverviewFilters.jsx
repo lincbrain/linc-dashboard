@@ -54,7 +54,6 @@ export function DateFilters({ files, filters, onChange }) {
   );
 }
 
-// e.g. "Any product" for ANY, which the URLs keep; also on the Files page
 export const PRODUCT_LABELS = { all: "All files", any: "Any product", none: "No product" };
 
 function productLabel(product) {
@@ -138,7 +137,6 @@ export default function OverviewFilters({
           detail: formatBytes(modalitySizes.get(name) ?? 0),
         }))}
       />
-      {/* After Modality, as on the Files page */}
       <ProductFilter products={products} sizes={productSizes} value={filters.Product} onChange={update} />
       <label className={styles.filter}>
         <span>Archive</span>
