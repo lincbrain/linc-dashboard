@@ -98,15 +98,14 @@ NOTE_SEPARATOR = '; '
 # Who did the surgeries (e.g. injections), stained the tissue, acquired the data, annotated it and analyzed it:
 # a column each
 ROLES = ('Surgery', 'Staining', 'Data acquisition', 'Annotation', 'Data analysis')
-# Columns of curation/people.csv and curation/products.csv that, when not empty, narrow the files a row applies to
+# Columns that, when not empty, narrow the files a row of people.csv or products.csv applies to
 MATCH_FIELDS = ('Archive', 'Dataset', 'Subject', 'Sample', 'Modality', 'Stain', 'Extension')
 # Column of the assets CSV with the people's notes, e.g. "Data acquisition: Nate: blockface imaging"
 PEOPLE_NOTES = 'People notes'
 # The section of curation/people.csv for rows without a modality, by their extension or suffix
 PEOPLE_SECTIONS = {'trk': 'Diffusion MRI', 'trk.gz': 'Diffusion MRI'}
 
-# Column of the assets CSV with the LINC data products each file is part of, from curation/products.csv, e.g.
-# "Macaque template; Microstructure"
+# Column of the assets CSV with each file's products, e.g. "Macaque template; Microstructure"
 PRODUCT = 'Product'
 
 # GitHub rejects files over 100 MB
@@ -614,7 +613,7 @@ def join_unique(values):
 
 
 def join_listed(values):
-    """The distinct items of lists such as each file's products, e.g. "Microstructure; Macaque template"."""
+    """The distinct items of "; "-separated lists, e.g. the files' products."""
     items = (item for value in values if value for item in value.split(NOTE_SEPARATOR))
     return ','.join(dict.fromkeys(items))
 
@@ -860,8 +859,7 @@ def apply_species(df, species, mappings):
 
 
 def load_curated_rows(path, index=None):
-    """The rows of curation/people.csv or curation/products.csv, with their file and line number, folders without
-    slashes and subjects as shown (see identifier_index); [] if there is no such file."""
+    """A curation CSV's rows, with subjects as shown (see identifier_index); [] if there is no such file."""
     rows = read_strings(path)
     if rows is None:
         return []
@@ -911,8 +909,7 @@ def name_description(path):
 
 
 class FileMatcher:
-    """The files that rows of curation/people.csv or curation/products.csv apply to: those that match all of a row's
-    non-empty columns."""
+    """The files a curation row applies to: those that match all of its non-empty columns."""
 
     def __init__(self, df):
         self.df = df
@@ -937,7 +934,7 @@ class FileMatcher:
         if row.get('Desc'):
             match &= self._parsed_paths(name_description) == row['Desc']
         if row.get('Name'):
-            # A pattern for the file name, ignoring case: * for any characters, e.g. *_atlas-BGPathwaysMaffei2026_*
+            # A file name pattern, ignoring case, e.g. *_desc-SANDI*
             match &= self._parsed_paths(file_name).str.match(translate(row['Name']), case=False)
         return match.to_numpy().nonzero()[0]
 
@@ -971,7 +968,7 @@ def apply_people(df, people):
 
 
 def load_products(path=PRODUCTS_CSV, index=None):
-    """Curated LINC data products, e.g. Pathway atlas, each for the files a row matches."""
+    """Curated products, each for the files a row matches."""
     products = []
     for row in load_curated_rows(path, index):
         row[PRODUCT] = row[PRODUCT].strip()
@@ -984,8 +981,7 @@ def load_products(path=PRODUCTS_CSV, index=None):
 
 
 def apply_products(df, products):
-    """Add a column with the products of the rows that match each file, in the order of the rows: a file can be in
-    several, e.g. a template's microstructure maps."""
+    """Add a column with each file's products, in the order of the rows that match it."""
     listed = {}  # {row index: [product]}
     matcher = FileMatcher(df)
     for row in products:

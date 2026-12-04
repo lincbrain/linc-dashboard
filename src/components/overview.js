@@ -99,7 +99,7 @@ export function addPeopleSizes(file, filters, personSizes, roleSizes) {
   }
 }
 
-// Column of the assets CSV, from curation/products.csv: the LINC data products the file is part of, separated by "; "
+// Column of the assets CSV with the file's products, separated by "; "
 const PRODUCT = "Product";
 export const PRODUCT_DESCRIPTION = "Curated by folder and file name.";
 const NO_PRODUCTS = Object.freeze([]);

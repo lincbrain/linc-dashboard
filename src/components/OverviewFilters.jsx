@@ -62,8 +62,7 @@ function productLabel(product) {
   return product;
 }
 
-// All files, those in any product, in one, or in none; the Files page has its own dropdown, with the same URL
-// parameter. Hidden until products are listed.
+// Hidden until products are listed; the Files page has its own dropdown, with the same URL parameter
 function ProductFilter({ products, sizes, value, onChange }) {
   if (!products.length && !value) return null;
   const options = [ANY, ...products, NONE];

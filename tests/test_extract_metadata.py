@@ -1,5 +1,4 @@
-"""Tests of extract_metadata.py: curation/people.csv and products.csv, mappings, modalities and species. Run
-with: pytest"""
+"""Tests of extract_metadata.py: people, products, mappings, modalities and species. Run with: pytest"""
 import csv
 import io
 import random
@@ -522,7 +521,7 @@ def products(tmp_path, text, index=None, df=PRODUCT_FILES):
 
 def test_names_are_patterns_ignoring_case(tmp_path):
     out = products(tmp_path, 'Name,Product\n*_ATLAS-bgpathwaysmaffei2026_*,Pathway atlas\n*_tract-*,Pathway atlas\n')
-    # Not the CSD tractography, whose name has no tract- entity
+    # Not the CSD tractography: no tract- entity
     assert out == ['Pathway atlas', 'Pathway atlas', '', '', '', '', '', '']
 
 
