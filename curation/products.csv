@@ -1,6 +1,7 @@
 Dataset,Folder,Subject,Modality,Extension,Name,Product
 ,,,,,*_atlas-BGPathwaysMaffei2026_*,Pathway atlas
 ,,,,,*_tract-*,Pathway atlas
+000005,derivatives/scenes/sub-I74/DBS_tracts/pathways,,,,,Pathway atlas
 ,,,,,*_desc-SANDI*,Microstructure
 ,,,,,*_desc-MultiTE+*,Microstructure
 ,,,,,*_desc-SingleTE+*,Microstructure
