@@ -178,11 +178,23 @@ export function speciesLabel(species) {
   return species === NO_SUBJECT ? "No subject" : species;
 }
 
-// The animals (Human, Macaque, Mouse), then Beads, then Unknown and n/a
-export function compareSpecies(a, b) {
-  const rank = (species) => (TRAILING_VALUES.includes(species) ? 2 : NOT_ANIMALS.includes(species) ? 1 : 0);
-  return rank(a) - rank(b) || compareLabels(a, b);
+// The animals (Human, Macaque, Mouse), then Beads, then Unknown, then n/a
+function speciesRank(species) {
+  const trailing = TRAILING_VALUES.indexOf(species);
+  if (trailing !== -1) return 2 + trailing;
+  return NOT_ANIMALS.includes(species) ? 1 : 0;
 }
+
+export function compareSpecies(a, b) {
+  return speciesRank(a) - speciesRank(b) || compareLabels(a, b);
+}
+
+// For a table column, in the same order, e.g. "1 Beads"
+export function speciesSortKey(species) {
+  return `${speciesRank(species)} ${species}`;
+}
+
+export const SPECIES_DESCRIPTION = "From the LINC identifier mapping, or else curated by folder.";
 
 export function datasetUrl(row) {
   return `${ARCHIVES[archiveOf(row)].url}/dandiset/${row.Dataset}/${row.Version || "draft"}`;

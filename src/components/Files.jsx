@@ -17,6 +17,8 @@ import {
   compareLabels,
   compareSpecies,
   speciesLabel,
+  speciesSortKey,
+  SPECIES_DESCRIPTION,
   ARCHIVES,
   ASSETS_CSV,
   archiveOf,
@@ -176,6 +178,14 @@ const COLUMNS = [
     nowrap: true,
     sortValue: (row) => subjectLabel(row.Subject),
     render: (row) => <SubjectIdentifiers file={row} />,
+  },
+  {
+    key: "Species",
+    label: "Species",
+    description: `The subject's species. ${SPECIES_DESCRIPTION}`,
+    nowrap: true,
+    sortValue: (row) => speciesSortKey(row.Species),
+    render: (row) => speciesLabel(row.Species),
   },
   {
     key: "Sample",

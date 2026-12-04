@@ -16,6 +16,7 @@ import {
   compareLabels,
   compareSpecies,
   speciesLabel,
+  SPECIES_DESCRIPTION,
   ASSETS_CSV,
   DATASETS_CSV,
   INVALID_BIDS,
@@ -50,7 +51,7 @@ const DATASET_COLUMNS = [
   },
   {
     ...listColumn("Species", speciesLabel),
-    description: "The species of the dataset's subjects, from the LINC identifier mapping, or else curated by folder.",
+    description: `The species of the dataset's subjects. ${SPECIES_DESCRIPTION}`,
   },
   listColumn("Modality"),
   {
