@@ -17,7 +17,7 @@ DANDI,001411,derivatives/sub-Hb1/micr,3,0.01,3,0,0,derivatives/sub-Hb1/micr/sub-
 DANDI,001412,,5,0.0,5,0,0,.bidsignore
 DANDI,001412,derivatives/james/SliceProjection,12,3.39,12,12,12,derivatives/james/SliceProjection/slice017_488_max.tiff
 DANDI,001412,derivatives/james/stitched,462,133331.78,462,0,0,derivatives/james/stitched/CB1_SH3c_CH1_2.ome.zarr
-DANDI,001412,derivatives/james/tests,644,7276.24,644,3,3,derivatives/james/tests/ch1_2.ome.zarr
+DANDI,001412,derivatives/james/tests,666,7277.29,666,3,3,derivatives/james/tests/ch1_2.ome.zarr
 DANDI,001412,derivatives/james/tests_561_debug,5,11.52,5,0,0,derivatives/james/tests_561_debug/sub-MF283-sample-slice060-acq-561-test0_control_skew_reg_zlvl0_chunks23-24.ome.zarr
 DANDI,001412,derivatives/james/tests_561_subtraction_debug,6,1588.3,6,0,0,derivatives/james/tests_561_subtraction_debug/sub-MF283-sample-slice060-acq-561-test0_control_unmodified_subtraction.ome.zarr
 DANDI,001412,derivatives/james/tests_MF282_ch1_debug,5,0.68,5,0,0,derivatives/james/tests_MF282_ch1_debug/sub-MF282-acq-ch1-test0_control_skew_reg_zlvl0_chunks23-24_pertile.ome.zarr
