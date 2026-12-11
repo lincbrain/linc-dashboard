@@ -62,6 +62,7 @@ DANDI,001769,,2,0.0,2,0,0,.bidsignore
 DANDI,001769,derivatives/james/tests,6,26.71,6,0,5,derivatives/james/tests/i80_tests/corrections/sub-I80-sample-slice015/ch1/ch1_zy_background.tiff
 DANDI,001769,derivatives/sub-Hb1_sample-lhicp1p1t9_desc-v2bestpctinv,4,3.03,4,0,0,derivatives/sub-Hb1_sample-lhicp1p1t9_desc-v2bestpctinv/sub-Hb1_sample-lhicp1p1t9_desc-input_micr.ome.zarr
 DANDI,001769,derivatives/sub-I65/stitched,44,12998.04,44,0,0,derivatives/sub-I65/stitched/sub-I65_sample-slice002_acq-488.ome.zarr
+DANDI,001769,derivatives/sub-I80/stitched,6,1915.21,6,0,0,derivatives/sub-I80/stitched/corrections/sub-I80-sample-slice015/ch1/ch1_zy_background.tiff
 DANDI,001769,rawdata/AG9-AY8-178,3,44.45,3,0,3,rawdata/AG9-AY8-178/slice178_run4_A647_y4_z1_HR_info.mat
 DANDI,001769,rawdata/AG9-AY8-178/slice178_run4_A647_y4_z1_HR,56,114.52,56,0,56,rawdata/AG9-AY8-178/slice178_run4_A647_y4_z1_HR/0_import_imagej.txt
 DANDI,001769,rawdata/AG9-AY8-178/slice178_run5_A647_y5_z1_HR,56,114.53,56,0,56,rawdata/AG9-AY8-178/slice178_run5_A647_y5_z1_HR/0_import_imagej.txt
