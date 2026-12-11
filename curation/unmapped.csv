@@ -59,7 +59,7 @@ DANDI,001412,rawdata/sub-test-before-m2/sample-slice060,68,310.73,0,0,68,rawdata
 DANDI,001412,rawdata/sub-test-before-m2/sample-slice061,15,68.39,0,0,15,rawdata/sub-test-before-m2/sample-slice061/sub-test-before-m2_sample-slice061_chunk-0001_OCT.nii.gz
 DANDI,001412,rawdata/sub-test-before-m2/strips_raw,2517,82149.27,2517,0,2517,rawdata/sub-test-before-m2/strips_raw/sample-slice001/sub-test-before-m2_sample-slice001_chunk-0001_acq-camera-01.ome.zarr
 DANDI,001769,,2,0.0,2,0,0,.bidsignore
-DANDI,001769,derivatives/james/tests,6,26.71,6,0,5,derivatives/james/tests/i80_tests/corrections/sub-I80-sample-slice015/ch1/ch1_zy_background.tiff
+DANDI,001769,derivatives/james/tests,9,54.45,9,0,7,derivatives/james/tests/i80_tests/corrections/sub-I80-sample-slice015/ch1/ch1_zy_background.tiff
 DANDI,001769,derivatives/sub-Hb1_sample-lhicp1p1t9_desc-v2bestpctinv,4,3.03,4,0,0,derivatives/sub-Hb1_sample-lhicp1p1t9_desc-v2bestpctinv/sub-Hb1_sample-lhicp1p1t9_desc-input_micr.ome.zarr
 DANDI,001769,derivatives/sub-I65/stitched,44,12998.04,44,0,0,derivatives/sub-I65/stitched/sub-I65_sample-slice002_acq-488.ome.zarr
 DANDI,001769,derivatives/sub-I80/stitched,6,1915.21,6,0,0,derivatives/sub-I80/stitched/corrections/sub-I80-sample-slice015/ch1/ch1_zy_background.tiff
