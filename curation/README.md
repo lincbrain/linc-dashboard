@@ -120,7 +120,7 @@ Rows add up: a file lists everyone whose rows match it, in the order of the
 rows. Spell each name the same way in every row: the dashboard filters by the
 exact name. `extract_metadata.py` warns about rows with an unknown role or
 modality, and rows that match no files. It writes a column for each role to
-`lincbrain_assets.csv`, with the people separated by `; `, and a `People notes`
+`lincbrain_assets.csv.gz`, with the people separated by `; `, and a `People notes`
 column with their notes (e.g. `Data acquisition: Nate: blockface imaging`). In
 the Datasets table, a note shows only when it is the same for all of the
 person's files in that role.
@@ -170,7 +170,7 @@ Rows add up: a file can be in several products, e.g. the template's SANDI maps
 are in `Macaque template` and `Microstructure`. Spell each product the same way
 in every row: the dashboard filters by the exact name. `extract_metadata.py`
 warns about rows that match no files, and writes each file's products to a
-`Product` column of `lincbrain_assets.csv`, separated by `; ` (and each
+`Product` column of `lincbrain_assets.csv.gz`, separated by `; ` (and each
 dataset's to `lincbrain_datasets.csv`, separated by `,`).
 
 ## `unmapped.csv` (generated)
@@ -187,7 +187,7 @@ one (e.g. `Ha1`). The [identifier
 mapping](https://docs.lincbrain.org/data/identifiers/) in the LINC Docs gives
 both, and each subject's species; `extract_metadata.py` reads it on each run,
 so edit it there. The dashboard can be filtered by species, and the
-`Species` column of `lincbrain_assets.csv` gives each file's (for subjects not
+`Species` column of `lincbrain_assets.csv.gz` gives each file's (for subjects not
 in the mapping, see [`mappings.csv`](#mappingscsv-edited-by-hand)).
 
 Each run merges a subject's identifiers into one, so that the dashboard counts,
@@ -199,7 +199,7 @@ ignoring case and punctuation (`CB1-SH2a` is `CB1SH2a`), after the mappings in
 `mappings.csv`.
 
 For files whose subject is in the identifier mapping, the `Subject` column of
-`lincbrain_assets.csv` has the merged identifier, and the `Internal identifier`
+`lincbrain_assets.csv.gz` has the merged identifier, and the `Internal identifier`
 and `Published identifier` columns have both. The dashboard shows the merged
 identifier, e.g. `Ha1` (with the files named `I80`) or `I35`; on the Overview
 and Datasets pages, hovering a published identifier shows `Internal ID: I80`.

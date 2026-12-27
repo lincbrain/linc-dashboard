@@ -10,6 +10,7 @@ import useUrlFilters, { countFilters, emptyFilters } from "./useUrlFilters";
 import { compareModalities, modalityColor } from "./modalities";
 import {
   useCsv,
+  downloadCsv,
   toNumber,
   formatBytes,
   formatNumber,
@@ -470,7 +471,14 @@ function FilesTable({ rows, csvUrl }) {
           {isFiltered ? `${formatNumber(filtered.length)} of ${formatNumber(files.length)} files` : countOf(files.length, "file")} ·{" "}
           {formatBytes(totalSize)}
         </span>
-        <a href={csvUrl} download>
+        <a
+          href={csvUrl}
+          download
+          onClick={(event) => {
+            event.preventDefault();
+            downloadCsv(csvUrl).catch(() => window.location.assign(csvUrl));
+          }}
+        >
           Download all as CSV
         </a>
       </div>

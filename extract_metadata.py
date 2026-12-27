@@ -4,6 +4,7 @@ import math
 import os
 import re
 import sys
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from fnmatch import fnmatch, translate
@@ -83,7 +84,8 @@ ARCHIVES = {
 
 VERSION = 'draft'
 
-ASSETS_CSV = './static/lincbrain_assets.csv'
+# Compressed, as the CSV itself is about 100 MB, GitHub's limit
+ASSETS_CSV = './static/lincbrain_assets.csv.gz'
 
 OME_ZARR = 'OME-Zarr'
 # Note for archives named .ome.zarr whose Zarr metadata has no OME-Zarr part
@@ -1080,9 +1082,21 @@ def summarize_unmapped(df, depth=UNMAPPED_FOLDER_DEPTH):
                    .reset_index())
 
 
+def write_gzip(text, path):
+    """Write text as a gzip file that git can store as a small change from the previous one: the compression restarts
+    after about one line in 1000, chosen by the line's content, so unchanged stretches compress to the same bytes."""
+    compressor = zlib.compressobj(9, zlib.DEFLATED, 16 + zlib.MAX_WBITS)  # 16: with a gzip header, without a time
+    with open(path, 'wb') as file:
+        for line in text.encode().splitlines(keepends=True):
+            file.write(compressor.compress(line))
+            if zlib.crc32(line) % 1000 == 0:
+                file.write(compressor.flush(zlib.Z_FULL_FLUSH))
+        file.write(compressor.flush())
+
+
 def write_csvs(df, df_names, directory='./static', unmapped_path=UNMAPPED_CSV):
-    path = f'{directory}/lincbrain_assets.csv'
-    df.to_csv(path, index=False)
+    path = f'{directory}/{os.path.basename(ASSETS_CSV)}'
+    write_gzip(df.to_csv(index=False), path)
     size = os.path.getsize(path)
     print(f'{path}: {len(df)} files, {size / 1e6:.1f} MB', flush=True)
     if size > MAX_CSV_BYTES:

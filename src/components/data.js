@@ -9,7 +9,7 @@ export const ARCHIVES = {
 const ARCHIVE_ORDER = Object.keys(ARCHIVES);
 const DEFAULT_ARCHIVE = "LINC";
 
-export const ASSETS_CSV = "lincbrain_assets.csv";
+export const ASSETS_CSV = "lincbrain_assets.csv.gz";
 export const DATASETS_CSV = "lincbrain_datasets.csv";
 
 export function archiveOf(row) {
@@ -69,18 +69,29 @@ export function subjectLabel(subject) {
 const loadedRows = new Map();
 const loading = new Map();
 
+async function fetchCsv(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+  if (!url.endsWith(".gz")) return response.text();
+  return new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).text();
+}
+
+// Saves a compressed CSV uncompressed, e.g. to open in a spreadsheet
+export async function downloadCsv(url) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([await fetchCsv(url)], { type: "text/csv" }));
+  link.download = url.split("/").pop().replace(/\.gz$/, "");
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+}
+
 function loadCsv(url) {
   if (!loading.has(url)) {
-    const promise = fetch(url)
-      .then((response) => {
-        if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-        return response.text();
-      })
-      .then((text) => {
-        const rows = Papa.parse(text, { header: true, skipEmptyLines: true }).data;
-        loadedRows.set(url, rows);
-        return rows;
-      });
+    const promise = fetchCsv(url).then((text) => {
+      const rows = Papa.parse(text, { header: true, skipEmptyLines: true }).data;
+      loadedRows.set(url, rows);
+      return rows;
+    });
     // Try again next time
     promise.catch(() => loading.delete(url));
     loading.set(url, promise);

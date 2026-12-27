@@ -1,6 +1,7 @@
 """Tests of extract_metadata.py: curation/people.csv and products.csv, mappings, modalities and species. Run
 with: pytest"""
 import csv
+import gzip
 import io
 import random
 import sys
@@ -578,3 +579,24 @@ def test_datasets_list_their_products():
     assert summary.loc['001278', 'Product'] == 'Pathway atlas,Microstructure'
     assert summary.loc['001372', 'Product'] == 'Microstructure,Macaque template'
     assert list(summary.columns[:5]) == ['Archive', 'Name', 'Species', 'Modality', 'Product']
+
+
+# -- the compressed assets CSV --------------------------------------------------------------------------------------
+
+def test_the_assets_csv_is_compressed_and_can_be_read_back(tmp_path):
+    df = FILES.assign(Path=FILES['Path'] + ' é, "x"')
+    path = tmp_path / 'assets.csv.gz'
+    em.write_gzip(df.to_csv(index=False), path)
+    assert gzip.decompress(path.read_bytes()).decode() == df.to_csv(index=False)
+    assert em.read_strings(str(path)).equals(df)
+
+
+def test_an_added_line_changes_little_of_the_compressed_file(tmp_path):
+    lines = [f'LINC,000003,sub-{number}/{number * number}.nii.gz\n' for number in range(20_000)]
+    before, same, after = (tmp_path / name for name in ('before.gz', 'same.gz', 'after.gz'))
+    em.write_gzip(''.join(lines), before)
+    em.write_gzip(''.join(lines), same)
+    em.write_gzip(''.join(lines[:100] + ['new\n'] + lines[100:]), after)
+    assert before.read_bytes() == same.read_bytes()
+    half = before.stat().st_size // 2
+    assert before.read_bytes()[half:-8] == after.read_bytes()[-(before.stat().st_size - half):-8]  # -8: the checksum
